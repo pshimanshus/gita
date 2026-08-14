@@ -43,8 +43,19 @@ export function buildBrief(c: ClusterSummary): FactBrief {
     );
   }
   if (rupees > 0) {
+    // Deliberately tied to the number of accounts, not to peopleAffected.
+    // peopleAffected sums each speaker's own estimate of how many were hit,
+    // and those estimates overlap — 37 people each saying "three of us" does
+    // not mean 111 distinct people. Dividing the money by that inflated figure
+    // would contradict the per-claimant amounts and hand any hostile reader a
+    // free discredit. The firm number is the one we can stand behind.
     established.push(
-      `₹${rupees.toLocaleString("en-IN")} is claimed outstanding across ${c.peopleAffected} affected people.`,
+      `₹${rupees.toLocaleString("en-IN")} is claimed outstanding across those ${c.voiceCount} accounts.`,
+    );
+  }
+  if (c.peopleAffected > c.voiceCount) {
+    established.push(
+      `Speakers describe up to ${c.peopleAffected} people affected in total, including household members who did not record. This is a reported upper bound, not a verified count.`,
     );
   }
   if (c.ladder.documents > 0) {

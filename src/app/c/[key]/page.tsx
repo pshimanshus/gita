@@ -34,7 +34,13 @@ export default async function ClusterPage({ params }: PageProps<"/c/[key]">) {
         <p className="mt-3 text-lg">{c.evidence.join(" · ")}</p>
         {rupees > 0 && (
           <p className="mt-2 text-sm text-neutral-500">
-            ₹{rupees.toLocaleString("en-IN")} claimed across {c.peopleAffected} people
+            ₹{rupees.toLocaleString("en-IN")} claimed across {c.voiceCount} accounts
+            {c.peopleAffected > c.voiceCount && (
+              // Speakers' own estimates of how many were affected overlap, so
+              // summing them overcounts. Shown as a reported ceiling, never as
+              // a headcount we are standing behind.
+              <> · speakers report up to {c.peopleAffected} people affected</>
+            )}
           </p>
         )}
         <p className="mt-4 text-xs text-neutral-500">
