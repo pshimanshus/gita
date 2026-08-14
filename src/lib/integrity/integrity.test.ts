@@ -64,6 +64,30 @@ test("few devices for many voices is caught even when evenly used", () => {
   assert.ok(r.detail.deviceDispersion < 0.2, `got ${r.detail.deviceDispersion}`);
 });
 
+test("missing voice prints are treated as unknown, never as distinct", () => {
+  // The live state today: src/lib/voiceprint is a null implementation, so no
+  // signal carries a print. The danger is scoring that as "all distinct
+  // speakers" and handing a brigade a clean bill of health.
+  const noPrints = brigade(40).map((s) => ({ ...s, voicePrint: null }));
+  const r = assessIntegrity(noPrints);
+
+  assert.equal(r.detail.speakerAssessable, false);
+  assert.ok(r.flags.includes("speaker distinctness not verified"));
+  // Must not claim repeated speakers either — we did not measure it.
+  assert.ok(!r.flags.includes("repeated speakers across accounts"));
+  // Still fails on concentration alone.
+  assert.ok(r.score < 0.5, `expected <0.5 from concentration alone, got ${r.score}`);
+});
+
+test("an organic pattern without voice prints still scores well but is flagged", () => {
+  const noPrints = organic(30).map((s) => ({ ...s, voicePrint: null }));
+  const r = assessIntegrity(noPrints);
+
+  assert.ok(r.score > 0.9, `got ${r.score}`);
+  assert.equal(r.detail.speakerAssessable, false);
+  assert.ok(r.flags.includes("speaker distinctness not verified"));
+});
+
 test("small samples are not penalised", () => {
   // Most true reports start with one or two voices. Suspicion must not be the
   // default posture toward a person who is simply early.

@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import type { PipelineResult } from "@/lib/pipeline";
+import { useVoiceCapture } from "./useVoiceCapture";
+import { HoldToSpeak, captureHint } from "./HoldToSpeak";
 
 /**
  * Press-and-hold capture.
@@ -13,103 +15,41 @@ import type { PipelineResult } from "@/lib/pipeline";
 
 const MAX_SECONDS = 90;
 
-type State = "idle" | "recording" | "working" | "done" | "error";
-
 export function Recorder() {
-  const [state, setState] = useState<State>("idle");
-  const [seconds, setSeconds] = useState(0);
   const [result, setResult] = useState<PipelineResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const recorder = useRef<MediaRecorder | null>(null);
-  const chunks = useRef<Blob[]>([]);
-  const startedAt = useRef<number>(0);
-  const ticker = useRef<ReturnType<typeof setInterval> | null>(null);
+  const upload = useCallback(
+    async (blob: Blob, durationSeconds: number, capturedAt: number) => {
+      setResult(null);
+      const form = new FormData();
+      form.append("audio", blob, "testimony.webm");
+      form.append("capturedAt", new Date(capturedAt).toISOString());
+      form.append("durationSeconds", String(durationSeconds));
 
-  const stop = useCallback(() => {
-    if (ticker.current) clearInterval(ticker.current);
-    recorder.current?.stop();
-    recorder.current?.stream.getTracks().forEach((t) => t.stop());
-  }, []);
-
-  const upload = useCallback(async (blob: Blob, durationSeconds: number, capturedAt: number) => {
-    const form = new FormData();
-    form.append("audio", blob, "testimony.webm");
-    form.append("capturedAt", new Date(capturedAt).toISOString());
-    form.append("durationSeconds", String(durationSeconds));
-
-    try {
       const res = await fetch("/api/testimony", { method: "POST", body: form });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`Upload failed (HTTP ${res.status})`);
       setResult((await res.json()) as PipelineResult);
-      setState("done");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
-      setState("error");
-    }
-  }, []);
+    },
+    [],
+  );
 
-  const start = useCallback(async () => {
-    setError(null);
-    setResult(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mr = new MediaRecorder(stream, { mimeType: pickMimeType() });
-      chunks.current = [];
-      startedAt.current = Date.now();
-
-      mr.ondataavailable = (e) => e.data.size > 0 && chunks.current.push(e.data);
-      mr.onstop = async () => {
-        const durationSeconds = (Date.now() - startedAt.current) / 1000;
-        const blob = new Blob(chunks.current, { type: mr.mimeType });
-        setState("working");
-        await upload(blob, durationSeconds, startedAt.current);
-      };
-
-      mr.start();
-      recorder.current = mr;
-      setState("recording");
-      setSeconds(0);
-
-      ticker.current = setInterval(() => {
-        const elapsed = Math.floor((Date.now() - startedAt.current) / 1000);
-        setSeconds(elapsed);
-        if (elapsed >= MAX_SECONDS) stop();
-      }, 200);
-    } catch {
-      setError("Microphone permission is needed to record.");
-      setState("error");
-    }
-  }, [stop, upload]);
+  const { state, seconds, error, start, stop } = useVoiceCapture({
+    maxSeconds: MAX_SECONDS,
+    onComplete: upload,
+  });
 
   return (
     <div className="flex flex-col items-center gap-6">
-      <button
-        onPointerDown={state === "idle" || state === "error" ? start : undefined}
-        onPointerUp={state === "recording" ? stop : undefined}
-        onPointerLeave={state === "recording" ? stop : undefined}
-        disabled={state === "working"}
-        className={[
-          "size-44 rounded-full text-lg font-semibold text-white transition-all",
-          "select-none touch-none shadow-lg disabled:opacity-60",
-          state === "recording"
-            ? "bg-red-600 scale-110 shadow-red-500/40"
-            : "bg-neutral-900 dark:bg-white dark:text-neutral-900 active:scale-95",
-        ].join(" ")}
-      >
-        {state === "recording"
-          ? `${seconds}s`
-          : state === "working"
-            ? "…"
-            : "बोलिए"}
-      </button>
+      <HoldToSpeak
+        state={state}
+        seconds={seconds}
+        label="बोलिए"
+        onStart={start}
+        onStop={stop}
+      />
 
       <p className="text-sm text-neutral-500 text-center max-w-xs">
-        {state === "recording"
-          ? `Speak. Release to stop. ${MAX_SECONDS - seconds}s left.`
-          : state === "working"
-            ? "Sealing your recording, then transcribing."
-            : "Press and hold. Speak in your own language. No account needed."}
+        {captureHint(state, seconds, MAX_SECONDS)}
       </p>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
@@ -226,10 +166,4 @@ function Tag({ children }: { children: React.ReactNode }) {
       {children}
     </span>
   );
-}
-
-/** Safari does not support webm/opus; fall back rather than fail to record. */
-function pickMimeType(): string {
-  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
-  return candidates.find((t) => MediaRecorder.isTypeSupported(t)) ?? "";
 }

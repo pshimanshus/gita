@@ -39,6 +39,32 @@ export function clusterKey(record: IncidentRecord): string {
   return `${record.category}::${place}::${who}`;
 }
 
+/**
+ * How strongly two records belong to the same pattern.
+ *
+ * "exact" means they independently produced the same cluster key. "partial"
+ * means same category and the same place or counterparty, but not both — a
+ * spelling difference in an office name, or a neighbouring block. "none" means
+ * this is a different story, which is not a rejection: it is simply its own
+ * pattern.
+ */
+export function matchStrength(
+  a: IncidentRecord,
+  b: IncidentRecord,
+): "exact" | "partial" | "none" {
+  if (clusterKey(a) === clusterKey(b)) return "exact";
+  if (a.category !== b.category) return "none";
+
+  const samePlace =
+    !!a.place.district &&
+    normalise(a.place.district) === normalise(b.place.district ?? "");
+  const sameParty =
+    !!a.counterparty.name &&
+    normalise(a.counterparty.name) === normalise(b.counterparty.name ?? "");
+
+  return samePlace || sameParty ? "partial" : "none";
+}
+
 function normalise(s: string): string {
   return s
     .toLowerCase()

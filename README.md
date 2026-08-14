@@ -49,12 +49,19 @@ record ─▶ SEAL ─▶ transcribe ─▶ structure ─▶ cluster ─▶ LADD
 | Structure | `src/lib/structure/` | Schema-forced tool call, Zod-revalidated. Gaps become questions, never guesses |
 | Cluster | `src/lib/cluster/` | Merges reports sharing category + place + counterparty |
 | **Claim** | **`src/lib/claim/`** | **The core.** Evidence ladder, standing, and what qualifies for a brief |
+| **Corroborate** | **`src/lib/corroborate/`** | A corroboration is a testimony that independently lands in the same cluster |
 | **Integrity** | **`src/lib/integrity/`** | **The moat.** Discounts corroboration that looks manufactured |
 | Route | `src/lib/route/` | Statutes selected from a curated table, never recalled by the model |
 
 ### Standing, not badges
 
 A claim is `spoken` → `corroborated` → `attested` → `documented` → `established`, or `contested`. There is no "verified" badge anywhere in the system. We publish the evidence — *"37 voices across 4 districts, reported over 11 days, legal attestation, 3 documents, no official response in 74 days"* — and the reader concludes. We are accountable for the counts being real, never for the verdict.
+
+### Corroboration is not agreement
+
+There is no "I agree" button anywhere in the product, and there never will be. To corroborate a pattern you record **your own ninety seconds** — sealed, transcribed, structured like any other testimony — and the system checks whether your account independently describes the same thing.
+
+This removes the "corroborate anything" attack: you cannot attach your voice to a cluster you know nothing about, because your own account has to describe it. It also means every corroboration is itself standalone evidence if the cluster is later split or contested. A report filed on someone else's behalf is welcome and publishable, but it can never be an independent voice — otherwise one person files forty accounts for forty neighbours and calls it corroboration.
 
 ### The attack, and the defense
 
@@ -94,9 +101,14 @@ That gap is where the revenue is. Software that generates a perfect RTI is a com
 - [x] Recorder UI and pattern feed showing evidence lines
 - [x] Drizzle schema with sealed-original / published-copy separation
 
+**Done — corroboration**
+- [x] Corroborate by recording your own account, never by tapping agree
+- [x] Match strength (exact / partial / none); non-matches become their own pattern
+- [x] First-person gate — a report on someone else's behalf cannot be an independent voice
+- [x] Missing voice prints treated as *unknown*, with weight redistributed and the gap disclosed
+
 **Next**
-- [ ] Corroboration capture flow — record your own account against a cluster
-- [ ] Voice-print hashing (locality-sensitive, non-invertible) to power speaker distinctness
+- [ ] Voice-print embedding (ECAPA-TDNN + LSH, non-invertible) — the one integrity signal still inert
 - [ ] Take composer, structurally separated from testimony
 - [ ] Fact brief generator + the public wire
 - [ ] Wire Postgres; persist testimony, clusters, case events

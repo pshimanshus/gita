@@ -42,6 +42,8 @@ export interface IntegrityReport {
     geographicDispersion: number;
     deviceDispersion: number;
     distinctSpeakers: number;
+    /** False when too few signals carried a voice print to judge distinctness. */
+    speakerAssessable: boolean;
   };
 }
 
@@ -87,6 +89,7 @@ export function assessIntegrity(signals: CorroborationSignal[]): IntegrityReport
         geographicDispersion: 1,
         deviceDispersion: 1,
         distinctSpeakers: signals.length,
+        speakerAssessable: false,
       },
     };
   }
@@ -122,30 +125,55 @@ export function assessIntegrity(signals: CorroborationSignal[]): IntegrityReport
   // to catch.
   const prints = signals.map((s) => s.voicePrint).filter((p): p is string => !!p);
   const distinctSpeakers = new Set(prints).size;
-  const speakerRatio = prints.length > 0 ? distinctSpeakers / prints.length : 1;
+
+  // Coverage matters as much as the ratio itself. If most signals carry no
+  // print, we have not measured distinctness — we have merely failed to.
+  // Treating that as "all distinct" would hand a perfect score to any brigade
+  // recorded before the printer exists (see src/lib/voiceprint — it is a null
+  // implementation today, so this branch is currently the live one).
+  const printCoverage = signals.length > 0 ? prints.length / signals.length : 0;
+  const speakerAssessable = printCoverage >= 0.5;
+  const speakerRatio = prints.length > 0 ? distinctSpeakers / prints.length : 0;
 
   if (temporalDispersion < 0.35) flags.push("arrived in a burst");
   if (geographicDispersion < 0.35) flags.push("concentrated in one location");
   if (deviceDispersion < 0.35) flags.push("concentrated on few devices");
-  if (speakerRatio < 0.6) flags.push("repeated speakers across accounts");
+  if (speakerAssessable && speakerRatio < 0.6) {
+    flags.push("repeated speakers across accounts");
+  }
+  if (!speakerAssessable) {
+    // Surfaced to the reader, not swallowed. A claim assessed without speaker
+    // distinctness is a weaker claim, and saying so is the honest posture.
+    flags.push("speaker distinctness not verified");
+  }
 
   // Speaker distinctness is weighted hardest: geography and timing have benign
   // explanations (one village, one incident, one evening), but the same voice
   // on supposedly independent accounts does not.
-  const score =
-    0.2 * temporalDispersion +
-    0.2 * geographicDispersion +
-    0.2 * deviceDispersion +
-    0.4 * speakerRatio;
+  //
+  // When it cannot be measured, its weight is redistributed across the signals
+  // we did measure rather than being scored as a pass. A brigade still fails on
+  // concentration; an organic pattern still scores well; neither gets credit
+  // for a check that never ran.
+  const weights = { temporal: 0.2, geographic: 0.2, device: 0.2, speaker: 0.4 };
+  const measured =
+    weights.temporal * temporalDispersion +
+    weights.geographic * geographicDispersion +
+    weights.device * deviceDispersion +
+    (speakerAssessable ? weights.speaker * speakerRatio : 0);
+  const totalWeight = speakerAssessable
+    ? 1
+    : weights.temporal + weights.geographic + weights.device;
 
   return {
-    score: Math.max(0, Math.min(1, score)),
+    score: Math.max(0, Math.min(1, measured / totalWeight)),
     flags,
     detail: {
       temporalDispersion,
       geographicDispersion,
       deviceDispersion,
       distinctSpeakers,
+      speakerAssessable,
     },
   };
 }

@@ -60,7 +60,12 @@ function ClusterCard({ cluster: c }: { cluster: ClusterSummary }) {
     <article className="rounded-lg border border-neutral-200 p-5 dark:border-neutral-800">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-semibold">
-          {c.counterparty ?? "Unnamed counterparty"}
+          <Link
+            href={`/c/${encodeURIComponent(c.key)}`}
+            className="underline-offset-4 hover:underline"
+          >
+            {c.counterparty ?? "Unnamed counterparty"}
+          </Link>
           {c.district && <span className="text-neutral-500"> · {c.district}</span>}
         </h2>
         <span className="shrink-0 rounded-full bg-neutral-200 px-2.5 py-0.5 text-xs dark:bg-neutral-800">

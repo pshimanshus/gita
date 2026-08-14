@@ -62,6 +62,10 @@ function brigadedSignals(n: number): CorroborationSignal[] {
   }));
 }
 
+export function findDemoCluster(key: string) {
+  return DEMO_CLUSTERS.find((c) => c.key === key);
+}
+
 export const DEMO_CLUSTERS = [
   {
     key: "wage_denial::latehar::grampanchayatbarwadih",

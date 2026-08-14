@@ -26,7 +26,7 @@ These are architectural, not stylistic. A change that violates one of these is w
 
 5. **Never issue a "verified" badge.** Publish the evidence, not a verdict: "37 voices across 4 districts, 11 days apart, 2 documents, no official response in 74 days." We are accountable for the counts being real, never for the conclusion. A platform that adjudicates truth in India becomes the target of every fight it rules on.
 
-6. **Corroboration must cost a sealed voice.** Corroborating is a 90-second first-person recording, never a tap. This is what makes brigading expensive, and it is why `src/lib/integrity/` discounts corroboration that arrives in bursts, from one place, on few devices, or in repeated voices. Raw voice count is the number an attacker optimises, so it must never be the number that decides what rises — rank on `effectiveVoices`, never `voiceCount`. The tests in `src/lib/integrity/integrity.test.ts` encode this; they are safety tests, not feature tests.
+6. **Corroboration must cost a sealed voice, and is never agreement.** Corroborating is a 90-second first-person recording that must *independently land in the same cluster* — there is no "agree" control, and adding one would be a revert. A non-matching account becomes its own pattern rather than being rejected. A report on someone else's behalf can be published but can never be an independent voice. This is what makes brigading expensive, and it is why `src/lib/integrity/` discounts corroboration that arrives in bursts, from one place, on few devices, or in repeated voices. Raw voice count is the number an attacker optimises, so it must never be the number that decides what rises — rank on `effectiveVoices`, never `voiceCount`. The tests in `src/lib/integrity/integrity.test.ts` encode this; they are safety tests, not feature tests.
 
 7. **Anonymous by default.** No phone number as primary identity. Published audio is pitch/formant-transformed; the sealed original stays encrypted and is released only on the speaker's explicit instruction.
 
@@ -57,7 +57,9 @@ src/lib/asr/          ASR provider adapters behind one interface
 src/lib/seal/         hashing, timestamping, integrity verification
 src/lib/structure/    transcript -> IncidentRecord (schema-constrained)
 src/lib/claim/        THE CORE: evidence ladder, standing, brief qualification
+src/lib/corroborate/  corroboration as independent testimony, not assent
 src/lib/integrity/    anti-brigading; discounts manufactured corroboration
+src/lib/voiceprint/   speaker distinctness (NULL today — read the header first)
 src/lib/cluster/      pattern matching + merge + ranking
 src/lib/route/        IncidentRecord -> filing drafts (the later service)
 src/lib/law/          curated statute table (the ONLY source of citations)
