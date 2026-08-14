@@ -1,38 +1,38 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Devanagari } from "next/font/google";
+import { Archivo, Archivo_Black, Space_Mono, Anek_Devanagari } from "next/font/google";
 import "./globals.css";
+import { AppShell } from "@/components/AppShell";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"] });
+const archivoBlack = Archivo_Black({
+  variable: "--font-archivo-black",
   subsets: ["latin"],
+  weight: "400",
 });
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Typewriter, because the evidence layer should read like something typed and
+// filed rather than something rendered.
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
   subsets: ["latin"],
+  weight: ["400", "700"],
 });
-
-// Geist has no Devanagari coverage. Most of what a speaker reads is in their
-// own script, so the Indic face is loaded alongside rather than left to a
-// system fallback that varies wildly across cheap Android devices.
-const notoDevanagari = Noto_Sans_Devanagari({
-  variable: "--font-devanagari",
-  subsets: ["devanagari", "latin"],
-});
+// Most of what a speaker reads is in their own script. Not an afterthought.
+const anek = Anek_Devanagari({ variable: "--font-anek", subsets: ["devanagari", "latin"] });
 
 export const metadata: Metadata = {
-  title: "Sunwai · सुनवाई",
-  description:
-    "Speak what happened. It becomes a sealed record, and the filing the office actually accepts.",
+  title: "सुनवाई · SUNWAI",
+  description: "Speak. Get corroborated. Become fact.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoDevanagari.variable} h-full antialiased`}
+      className={`${archivo.variable} ${archivoBlack.variable} ${spaceMono.variable} ${anek.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full">
+        <AppShell>{children}</AppShell>
+      </body>
     </html>
   );
 }

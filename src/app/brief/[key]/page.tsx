@@ -5,12 +5,11 @@ import { buildBrief } from "@/lib/claim/brief";
 import { findDemoCluster } from "@/lib/demo-data";
 
 /**
- * The fact brief — the output the whole system exists to produce.
+ * The fact brief — set as a press sheet on paper, not as an app screen.
  *
- * Note that "What this does not establish" is given the same visual weight as
- * the findings. That is deliberate: a brief which only lists what it proves
- * invites the reader to over-read it, and over-reading is how an evidence wire
- * turns into an accusation engine.
+ * "What this does not establish" gets the same weight as the findings. A brief
+ * that only lists what it proves invites the reader to over-read it, and
+ * over-reading is how an evidence wire turns into an accusation engine.
  */
 export default async function BriefPage({ params }: PageProps<"/brief/[key]">) {
   const { key } = await params;
@@ -21,81 +20,104 @@ export default async function BriefPage({ params }: PageProps<"/brief/[key]">) {
   const brief = buildBrief(c);
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl px-6 py-12">
+    <div className="px-3 pt-5">
       <Link
         href={`/c/${encodeURIComponent(c.key)}`}
-        className="text-sm text-neutral-500 underline underline-offset-4"
+        className="font-mono text-[10px] uppercase tracking-[0.2em] text-smudge"
       >
-        ← Back to the pattern
+        ← the pattern
       </Link>
 
       {!c.briefable && (
-        <p className="mt-6 rounded border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-          This pattern does not currently qualify for publication as a brief. Shown here so the
-          format is reviewable — standing is <strong>{c.standing}</strong>.
+        <p className="mt-4 border-l-4 border-riso-yellow bg-riso-yellow/10 px-3 py-2 font-mono text-[10px] leading-relaxed text-riso-yellow">
+          Does not currently qualify for publication. Shown so the format is reviewable — standing
+          is {c.standing}.
         </p>
       )}
 
-      <article className="mt-8">
-        <p className="text-xs uppercase tracking-[0.2em] text-neutral-500">Sunwai fact brief</p>
-        <h1 className="mt-3 text-3xl font-bold leading-tight text-balance">{brief.headline}</h1>
-        <p className="mt-3 text-sm text-neutral-500">{brief.dateline}</p>
+      {/* Paper. The brief is the one thing here that is meant to be printed. */}
+      <article className="paste mt-4 bg-paper px-5 pb-6 pt-5 text-ink">
+        <div className="flex items-center justify-between border-b-2 border-ink pb-2">
+          <span className="deva font-display text-sm">सुनवाई</span>
+          <span className="font-mono text-[9px] uppercase tracking-[0.25em]">fact brief</span>
+        </div>
 
-        <Block title="What the evidence shows">
-          <ul className="space-y-2">
+        <h1 className="mt-4 font-display text-[1.9rem] uppercase leading-[0.94] tracking-tight">
+          {brief.headline}
+        </h1>
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.15em] text-ink/55">
+          {brief.dateline}
+        </p>
+
+        <Sheet title="What the evidence shows" rule="border-ink">
+          <ul className="space-y-2.5">
             {brief.established.map((e) => (
-              <li key={e} className="border-l-2 border-emerald-500 pl-3">
-                {e}
+              <li key={e} className="flex gap-2">
+                <span className="mt-[3px] size-2 shrink-0 bg-riso-red" />
+                <span>{e}</span>
               </li>
             ))}
           </ul>
-        </Block>
+        </Sheet>
 
-        <Block title="What this does not establish">
-          <ul className="space-y-2">
+        {/* Deliberately not smaller, not greyer, not collapsed. */}
+        <Sheet title="What this does NOT establish" rule="border-riso-pink">
+          <ul className="space-y-2.5">
             {brief.notEstablished.map((e) => (
-              <li key={e} className="border-l-2 border-neutral-400 pl-3 text-neutral-600 dark:text-neutral-400">
-                {e}
+              <li key={e} className="flex gap-2">
+                <span className="mt-[3px] size-2 shrink-0 border-2 border-ink" />
+                <span>{e}</span>
               </li>
             ))}
           </ul>
-        </Block>
+        </Sheet>
 
-        <Block title="Questions a reporter should put">
-          <ul className="space-y-2">
+        <Sheet title="Questions a reporter should put" rule="border-ink">
+          <ul className="space-y-2.5">
             {brief.openQuestions.map((q) => (
-              <li key={q} className="border-l-2 border-blue-500 pl-3">
-                {q}
+              <li key={q} className="flex gap-2">
+                <span className="font-display">?</span>
+                <span>{q}</span>
               </li>
             ))}
           </ul>
-        </Block>
+        </Sheet>
 
-        <Block title="Sourcing">
-          <p className="text-neutral-600 dark:text-neutral-400">
+        <Sheet title="Sourcing" rule="border-ink">
+          <p>
             {brief.contactable} speakers recorded first-person accounts. Each recording is hashed
             and timestamped at capture; originals are encrypted and released only on the
             speaker&apos;s explicit instruction. Newsrooms can request contact with speakers who
             opted in.
           </p>
-          <p className="mt-3 text-xs text-neutral-500">
-            Standing: <strong>{brief.standing}</strong>. Sunwai does not certify claims as true and
-            issues no verified badge. We are accountable for these counts being accurate, not for
-            the conclusion drawn from them.
+          <p className="mt-3 border-t border-ink/25 pt-3 font-mono text-[10px] leading-relaxed text-ink/65">
+            Standing: <strong className="uppercase">{brief.standing}</strong>. Sunwai does not
+            certify claims as true and issues no verified badge. We are accountable for these counts
+            being accurate, not for the conclusion drawn from them.
           </p>
-        </Block>
+        </Sheet>
       </article>
-    </main>
+
+      <p className="mt-6 pb-4 text-center font-mono text-[10px] leading-relaxed text-smudge/70">
+        Free to read. Free to run. Take the story.
+      </p>
+    </div>
   );
 }
 
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
+function Sheet({
+  title,
+  rule,
+  children,
+}: {
+  title: string;
+  rule: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="mt-9">
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">
-        {title}
-      </h2>
-      <div className="text-sm leading-relaxed">{children}</div>
+    <section className={`mt-6 border-t-2 pt-3 ${rule}`}>
+      <h2 className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em]">{title}</h2>
+      <div className="text-[13px] leading-relaxed">{children}</div>
     </section>
   );
 }

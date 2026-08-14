@@ -3,68 +3,74 @@ import { notFound } from "next/navigation";
 import { summarise } from "@/lib/cluster";
 import { findDemoCluster } from "@/lib/demo-data";
 import { Corroborator } from "@/components/Corroborator";
+import { StandingStamp } from "@/components/StandingStamp";
 
 export default async function ClusterPage({ params }: PageProps<"/c/[key]">) {
   const { key } = await params;
-  const decoded = decodeURIComponent(key);
-  const demo = findDemoCluster(decoded);
+  const demo = findDemoCluster(decodeURIComponent(key));
   if (!demo) notFound();
 
   const c = summarise(demo.key, demo.records, demo.filings, demo.options);
   const rupees = Math.round(c.totalClaimedPaise / 100);
 
   return (
-    <main className="mx-auto min-h-screen max-w-3xl px-6 py-12">
-      <Link href="/feed" className="text-sm text-neutral-500 underline underline-offset-4">
-        ← Patterns
+    <div className="px-4 pt-5">
+      <Link href="/" className="font-mono text-[10px] uppercase tracking-[0.2em] text-smudge">
+        ← all patterns
       </Link>
 
-      <header className="mt-4 mb-8">
-        <h1 className="text-2xl font-bold">{c.counterparty ?? "Unnamed counterparty"}</h1>
-        <p className="mt-1 text-neutral-500">
-          {c.district} · {c.category.replace(/_/g, " ")}
-        </p>
+      <header className="mt-4">
+        <div className="flex items-start justify-between gap-3">
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-riso-yellow">
+            {c.district} / {c.category.replace(/_/g, " ")}
+          </span>
+          <StandingStamp standing={c.standing} />
+        </div>
+        <h1 className="mt-2 font-display text-[2.2rem] uppercase leading-[0.92] tracking-tight">
+          {c.counterparty ?? "Unnamed counterparty"}
+        </h1>
       </header>
 
-      {/* The evidence line, never a verdict. See src/lib/claim. */}
-      <section className="rounded-lg border border-neutral-200 p-5 dark:border-neutral-800">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+      {/* The evidence, never a verdict. */}
+      <section className="paste mt-6 border-y-2 border-paper py-4">
+        <h2 className="font-mono text-[10px] uppercase tracking-[0.2em] text-smudge">
           What stands behind this
         </h2>
-        <p className="mt-3 text-lg">{c.evidence.join(" · ")}</p>
+        <p className="mt-3 font-display text-xl uppercase leading-tight tracking-tight">
+          {c.evidence.join(" · ")}
+        </p>
         {rupees > 0 && (
-          <p className="mt-2 text-sm text-neutral-500">
+          <p className="mt-3 font-mono text-[11px] leading-relaxed text-smudge">
             ₹{rupees.toLocaleString("en-IN")} claimed across {c.voiceCount} accounts
             {c.peopleAffected > c.voiceCount && (
-              // Speakers' own estimates of how many were affected overlap, so
-              // summing them overcounts. Shown as a reported ceiling, never as
-              // a headcount we are standing behind.
+              // Speakers' own estimates overlap, so summing them overcounts.
+              // Shown as a reported ceiling, never as a headcount we stand behind.
               <> · speakers report up to {c.peopleAffected} people affected</>
             )}
           </p>
         )}
-        <p className="mt-4 text-xs text-neutral-500">
-          Standing: <strong>{c.standing}</strong>. We publish the evidence, not a verdict — no
-          claim here carries a &ldquo;verified&rdquo; badge.
+        <p className="mt-3 font-mono text-[10px] leading-relaxed text-smudge/80">
+          We publish the evidence, not a verdict. Nothing here carries a “verified” badge, and
+          nothing ever will.
         </p>
-        {c.integrityFlags.length > 0 && (
-          <p className="mt-3 rounded border border-amber-400 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-            Corroboration pattern: {c.integrityFlags.join(", ")}. Counted at{" "}
-            {Math.round(c.ladder.integrity * 100)}% weight.
-          </p>
-        )}
       </section>
+
+      {c.integrityFlags.length > 0 && (
+        <p className="mt-4 border-l-4 border-riso-pink bg-riso-pink/10 px-3 py-2 font-mono text-[10px] leading-relaxed">
+          <span className="font-bold uppercase tracking-wider text-riso-pink">pattern flagged</span>
+          <br />
+          {c.integrityFlags.join(", ")}. Counted at {Math.round(c.ladder.integrity * 100)}% weight.
+        </p>
+      )}
 
       {c.briefable && (
         <Link
           href={`/brief/${encodeURIComponent(c.key)}`}
-          className="mt-4 block rounded-lg border border-emerald-300 bg-emerald-50 p-4 transition-colors hover:border-emerald-500 dark:border-emerald-900 dark:bg-emerald-950/40"
+          className="mt-6 block bg-riso-teal px-4 py-3 text-ink"
         >
-          <span className="font-semibold text-emerald-900 dark:text-emerald-200">
-            Read the fact brief →
-          </span>
-          <span className="mt-1 block text-sm text-emerald-900/80 dark:text-emerald-200/80">
-            This pattern qualifies for publication. Sourced, countable, ready for a newsroom.
+          <span className="font-display text-sm uppercase tracking-wide">Read the fact brief →</span>
+          <span className="mt-0.5 block font-mono text-[10px] leading-relaxed">
+            Sourced, countable, ready for a newsroom.
           </span>
         </Link>
       )}
@@ -73,10 +79,9 @@ export default async function ClusterPage({ params }: PageProps<"/c/[key]">) {
         <Corroborator clusterKey={c.key} />
       </div>
 
-      <p className="mt-10 text-xs text-neutral-400">
-        Demo cluster. Corroboration runs the real pipeline — your recording is genuinely sealed,
-        transcribed, structured, and matched.
+      <p className="mt-8 pb-4 font-mono text-[10px] leading-relaxed text-smudge/60">
+        Demo cluster. Corroboration runs the real pipeline — genuinely sealed, structured, matched.
       </p>
-    </main>
+    </div>
   );
 }

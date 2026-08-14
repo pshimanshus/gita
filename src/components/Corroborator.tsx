@@ -16,8 +16,7 @@ const MAX_SECONDS = 90;
  * Note what this component does not have: an "I agree" button, a thumbs up, a
  * "me too" tap, or any control that registers assent without evidence. The only
  * input is ninety seconds of your own voice. Whether it corroborates is decided
- * by whether your account independently describes the same thing — never by
- * your saying that it does.
+ * by whether your account independently describes the same thing.
  */
 export function Corroborator({ clusterKey }: { clusterKey: string }) {
   const [outcome, setOutcome] = useState<CorroborationOutcome | null>(null);
@@ -66,15 +65,19 @@ export function Corroborator({ clusterKey }: { clusterKey: string }) {
   );
 
   return (
-    <div className="rounded-lg border border-neutral-200 p-6 dark:border-neutral-800">
-      <h2 className="font-semibold">Did this happen to you too?</h2>
-      <p className="mt-1 mb-5 text-sm text-neutral-600 dark:text-neutral-400">
-        Don&apos;t agree — <strong>tell us what happened to you</strong>. Your own ninety seconds,
-        sealed like any other testimony. If your account describes the same thing, it counts as an
-        independent voice.
+    <section className="border-2 border-paper/25 bg-ink-2 px-4 pb-5 pt-4">
+      <h2 className="font-display text-xl uppercase leading-tight tracking-tight">
+        Did this happen
+        <br />
+        to you too?
+      </h2>
+      <p className="mt-2 font-mono text-[11px] leading-relaxed text-smudge">
+        There is no agree button. <span className="text-riso-yellow">Tell us your own story</span> —
+        ninety seconds, sealed like any other. If it independently describes the same thing, it
+        counts as a voice.
       </p>
 
-      <div className="flex flex-col items-center gap-4">
+      <div className="mt-5 flex flex-col items-center gap-4">
         <HoldToSpeak
           state={state}
           seconds={seconds}
@@ -83,24 +86,25 @@ export function Corroborator({ clusterKey }: { clusterKey: string }) {
           onStart={start}
           onStop={stop}
         />
-        <p className="text-center text-xs text-neutral-500">
+        <p className="text-center font-mono text-[10px] text-smudge">
           {state === "recording"
-            ? `${MAX_SECONDS - seconds}s left. Release to stop.`
+            ? `${MAX_SECONDS - seconds}s left`
             : state === "working" || playing
-              ? "Sealing, transcribing, and checking whether it matches."
-              : "Press and hold."}
+              ? "sealing · reading · matching"
+              : "press and hold"}
         </p>
-
         <ScenarioPicker
           onPlay={play}
           busy={playing || state === "working"}
-          title="No mic? Corroborate with a scenario"
+          title="no mic? corroborate with a scenario"
         />
       </div>
 
-      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+      {error && (
+        <p className="mt-4 bg-riso-red px-3 py-2 font-mono text-[11px] text-paper">{error}</p>
+      )}
       {outcome && <OutcomeView outcome={outcome} result={result} />}
-    </div>
+    </section>
   );
 }
 
@@ -113,64 +117,93 @@ function OutcomeView({
 }) {
   if (outcome.kind === "not_testimony") {
     return (
-      <div className="mt-5 rounded border border-amber-400 bg-amber-50 p-4 text-sm dark:bg-amber-950/40">
-        <p className="font-semibold text-amber-900 dark:text-amber-200">
-          This can be posted, but it can&apos;t corroborate.
-        </p>
-        <ul className="mt-2 list-disc pl-5 text-amber-900/80 dark:text-amber-200/80">
+      <Verdict tone="pink" title="Postable — but it can't corroborate">
+        <ul className="space-y-1">
           {outcome.reasons.map((r) => (
-            <li key={r}>{r}</li>
+            <li key={r}>— {r}</li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-amber-900/70 dark:text-amber-200/70">
+        <p className="mt-3 text-smudge">
           Corroboration is what turns accounts into facts, so it has to be first-person and
-          specific. Opinions are welcome on the platform — they just never count as evidence.
+          specific. Opinions are welcome here. They just never count as evidence.
         </p>
-      </div>
+      </Verdict>
     );
   }
 
   if (outcome.kind === "new_pattern") {
     return (
-      <div className="mt-5 rounded border border-blue-300 bg-blue-50 p-4 text-sm dark:border-blue-900 dark:bg-blue-950/40">
-        <p className="font-semibold text-blue-900 dark:text-blue-200">
-          Recorded — but this is a different story.
-        </p>
-        <p className="mt-2 text-blue-900/80 dark:text-blue-200/80">
+      <Verdict tone="blue" title="Recorded — but this is a different story">
+        <p>
           Your account is sealed and stands on its own as a new pattern. It didn&apos;t match this
-          one, so it hasn&apos;t been counted as a voice here.
+          one, so it hasn&apos;t been counted here.
         </p>
-        {result && <MatchDetail result={result} />}
-      </div>
+        {result && <Receipt result={result} />}
+      </Verdict>
     );
   }
 
   return (
-    <div className="mt-5 rounded border border-emerald-300 bg-emerald-50 p-4 text-sm dark:border-emerald-900 dark:bg-emerald-950/40">
-      <p className="font-semibold text-emerald-900 dark:text-emerald-200">
-        Counted as an independent voice
-        {outcome.match === "partial" && " (partial match — flagged for review)"}.
-      </p>
-      <p className="mt-2 text-emerald-900/80 dark:text-emerald-200/80">
-        Your account independently describes the same thing, so it strengthens this pattern. Your
+    <Verdict
+      tone="teal"
+      title={
+        outcome.match === "partial"
+          ? "Counted — partial match, flagged"
+          : "Counted as an independent voice"
+      }
+    >
+      <p>
+        Your account independently describes the same thing, so it strengthens this pattern. The
         recording is sealed and yours; publishing it is a separate choice.
       </p>
-      {result && <MatchDetail result={result} />}
+      {result && <Receipt result={result} />}
+    </Verdict>
+  );
+}
+
+function Verdict({
+  tone,
+  title,
+  children,
+}: {
+  tone: "pink" | "blue" | "teal";
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="paste mt-5 border-l-4 px-3 py-3 font-mono text-[11px] leading-relaxed"
+      style={{
+        borderLeftColor: `var(--color-riso-${tone})`,
+        background: `color-mix(in srgb, var(--color-riso-${tone}) 12%, transparent)`,
+      }}
+    >
+      <p
+        className="mb-2 font-display text-xs uppercase tracking-wider"
+        style={{ color: `var(--color-riso-${tone})` }}
+      >
+        {title}
+      </p>
+      {children}
     </div>
   );
 }
 
-function MatchDetail({ result }: { result: PipelineResult }) {
+function Receipt({ result }: { result: PipelineResult }) {
   const r = result.incident;
   return (
-    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-xs opacity-70">
-      <dt>sealed</dt>
-      <dd className="break-all">{result.seal.audioHash.slice(0, 24)}…</dd>
-      <dt>read as</dt>
-      <dd>
-        {r.category.replace(/_/g, " ")} · {r.place.district ?? "?"} ·{" "}
-        {r.counterparty.name ?? "unnamed"}
-      </dd>
+    <dl className="mt-3 space-y-0.5 border-t border-paper/15 pt-2 text-[10px] text-smudge">
+      <div className="flex gap-2">
+        <dt className="w-12 shrink-0">sealed</dt>
+        <dd className="break-all">{result.seal.audioHash.slice(0, 32)}…</dd>
+      </div>
+      <div className="flex gap-2">
+        <dt className="w-12 shrink-0">read as</dt>
+        <dd>
+          {r.category.replace(/_/g, " ")} · {r.place.district ?? "?"} ·{" "}
+          {r.counterparty.name ?? "unnamed"}
+        </dd>
+      </div>
     </dl>
   );
 }

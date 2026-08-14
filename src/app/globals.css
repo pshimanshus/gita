@@ -1,28 +1,172 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   SUNWAI — protest press
+   ----------------------------------------------------------------------------
+   Visual language: risograph zine. Cheap ink on cheap paper, photocopied one
+   too many times. Cut-out clippings pasted onto a black ground, halftone dot
+   screens, deliberate misregistration, tape holding things down.
+
+   This is not decoration. The product's whole argument is that ordinary people
+   documenting things is more credible than institutions asserting them, and
+   samizdat/zine visual language is what that argument has always looked like.
+   A clean civic-tech skin would say "trust us because we look official", which
+   is the opposite claim.
+   ========================================================================= */
+
+@theme {
+  /* Ink & paper */
+  --color-ink: #0a0a0b;
+  --color-ink-2: #141416;
+  --color-ink-3: #1e1e21;
+  --color-paper: #f2ede1;
+  --color-paper-2: #e2dccd;
+  --color-smudge: #8c8779;
+
+  /* Riso inks — these overprint, they never blend politely */
+  --color-riso-pink: #ff2d74;
+  --color-riso-yellow: #ffd100;
+  --color-riso-teal: #00b3a4;
+  --color-riso-red: #e62234;
+  --color-riso-blue: #3d5afe;
+
+  --font-display: var(--font-archivo-black);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-space-mono);
+  --font-deva: var(--font-anek);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  /* Devanagari face sits ahead of the Latin one so Indic text renders
-     consistently on cheap Android devices with sparse system fonts. */
-  font-family: var(--font-devanagari), var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans), var(--font-deva), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* --- Grain. Sits over everything, never intercepts a tap. ---------------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* --- Halftone dot screen ------------------------------------------------- */
+.halftone {
+  background-image: radial-gradient(currentColor 1px, transparent 1.3px);
+  background-size: 4px 4px;
+}
+.halftone-lg {
+  background-image: radial-gradient(currentColor 1.6px, transparent 2px);
+  background-size: 7px 7px;
+}
+
+/* --- Cut paper. Irregular edges, as if torn from a magazine. -------------- */
+.cut {
+  clip-path: polygon(
+    0.4% 1.2%, 12% 0.2%, 27% 1.4%, 41% 0.3%, 58% 1.5%, 73% 0.4%, 88% 1.3%, 99.6% 0.5%,
+    99.2% 14%, 100% 31%, 99% 48%, 99.8% 66%, 99% 83%, 99.6% 98.8%,
+    86% 99.6%, 71% 98.5%, 55% 99.7%, 38% 98.6%, 22% 99.8%, 8% 98.7%, 0.3% 99.4%,
+    1% 82%, 0.2% 65%, 1.2% 47%, 0.3% 30%, 1% 15%
+  );
+}
+.cut-2 {
+  clip-path: polygon(
+    0.3% 0.6%, 18% 1.5%, 35% 0.3%, 52% 1.6%, 69% 0.4%, 85% 1.4%, 99.7% 0.7%,
+    99% 18%, 99.9% 36%, 99.1% 54%, 99.8% 72%, 99.2% 99.3%,
+    82% 98.6%, 64% 99.7%, 47% 98.5%, 29% 99.6%, 13% 98.8%, 0.4% 99.2%,
+    1.1% 74%, 0.2% 56%, 1.3% 38%, 0.4% 20%
+  );
+}
+
+/* --- Riso misregistration. Two plates, slightly off. ---------------------- */
+.misprint {
+  text-shadow:
+    2px 0 0 var(--color-riso-pink),
+    -2px 0 0 var(--color-riso-teal);
+}
+.misprint-sm {
+  text-shadow:
+    1px 0 0 var(--color-riso-pink),
+    -1px 0 0 var(--color-riso-teal);
+}
+
+/* --- Tape ---------------------------------------------------------------- */
+.tape::before {
+  content: "";
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.5rem;
+  transform: translateX(-50%) rotate(-2.5deg);
+  background: color-mix(in srgb, var(--color-riso-yellow) 72%, transparent);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+
+/* --- Highlighter block over a word --------------------------------------- */
+/* A sized background band lands mid-glyph on a display face and reads as a
+   strike-through. A padded inline box with cloned decoration covers the whole
+   word and survives wrapping. */
+.scrawl {
+  background: var(--color-riso-yellow);
+  color: var(--color-ink);
+  padding: 0.04em 0.14em 0.06em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* --- Stamp: the thing that reads as officialdom, used against it ---------- */
+.stamp {
+  border: 2.5px solid currentColor;
+  transform: rotate(-3.5deg);
+  letter-spacing: 0.16em;
+}
+
+/* --- Page-load stagger --------------------------------------------------- */
+@keyframes paste-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(var(--tilt, 0deg)) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--tilt, 0deg)) scale(1);
+  }
+}
+.paste {
+  animation: paste-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-riso-red) 70%, transparent); }
+  70% { box-shadow: 0 0 0 26px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.recording {
+  animation: pulse-ring 1.3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paste, .recording { animation: none; }
+}
+
+/* Devanagari needs its own face; Archivo has no coverage. */
+.deva {
+  font-family: var(--font-deva), sans-serif;
+}
+
+::selection {
+  background: var(--color-riso-pink);
+  color: var(--color-paper);
 }
