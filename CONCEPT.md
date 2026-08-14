@@ -79,7 +79,31 @@ Rank by engagement and you have rebuilt Twitter with an Indian accent: the most 
 
 ---
 
-## 5. Safety, which is not a feature here
+## 5. From complaint to news
+
+The ambition is bigger than a filing tool: this should be the place where what is actually happening in India becomes visible, at country scale, in public. That requires resolving a real contradiction rather than pretending it isn't there.
+
+**The contradiction:** "trending complaints everyone can see" and "never rank by engagement" appear to be opposites. If nothing trends, nothing travels, and a grievance nobody sees changes nothing. But the moment attention decides what rises, the loudest wins and we have rebuilt the thing we exist to replace.
+
+**The resolution: something trends because it is corroborated, not because it is watched.**
+
+A cluster rises on three inputs, none of which a person can manufacture by performing:
+
+- **How many people independently lived it.** Corroboration is expensive to fake and cheap to verify, because each voice carries a sealed original and a place.
+- **How long an authority has been silent.** A 74-day non-response on a filing with a 30-day statutory clock is a fact about the state, not a sentiment about it.
+- **How much is owed.** ₹5,18,000 unpaid across 37 workers in one block is a number, and numbers travel.
+
+That is a trending algorithm. It just has no attention term in it. Virality here means *the pattern got big enough to be undeniable*, and getting big requires more people to have actually been harmed — which is the only kind of amplification that deserves to work.
+
+**Why this becomes news rather than noise.** A newsroom cannot run a story off a viral tweet; it needs a place, a counterparty, a number, and people willing to be quoted. A Sunwai cluster is *already that*: 37 sealed testimonies, one named block office, ₹5,18,000, 12 filings, 74 days of silence, all timestamped. We are not asking journalists to trust us — we are handing them a structured, sourced, pre-reported brief, with the primary audio available where speakers consented to release it.
+
+This is the second product, and it is where the platform stops being a utility and starts being infrastructure. **Cluster briefs, published as a public wire.** Free for anyone to read; paid structured access for newsrooms, law schools, and researchers who want the underlying anonymised, consented data. The unit of news is the pattern — which is exactly the unit the feed already produces, so the newsroom layer costs us almost nothing to build once clustering works.
+
+**And the loop closes.** A cluster that becomes a story gets a response from the administration far more often than a filing that doesn't. That response is logged back onto the same thread, visible to all 37 people. Coverage stops being the end of the story and becomes an event in the case.
+
+---
+
+## 6. Safety, which is not a feature here
 
 Speaking up in India carries real cost, and the cost is not evenly distributed. A concept that treats safety as a settings screen is a concept that will get someone hurt.
 
@@ -91,7 +115,7 @@ Speaking up in India carries real cost, and the cost is not evenly distributed. 
 
 ---
 
-## 6. Moderation, which is the actual hard problem
+## 7. Moderation, which is the actual hard problem
 
 Any Indian platform built for raising voice will, within a month, be flooded with two things: communal hate wearing the costume of grievance, and fabricated complaints weaponised against minorities and against women. CJP's own core work is countering exactly this. So it cannot be a trust-and-safety afterthought bolted on at Series A. It is a founding constraint, and it is solved structurally rather than by an army of moderators.
 
@@ -105,7 +129,7 @@ Two corollaries:
 
 ---
 
-## 7. The wedge
+## 8. The wedge
 
 Do not launch as a general platform for Indian grievance. It will be captured before it is useful.
 
@@ -119,7 +143,7 @@ The sequencing is not timidity. A tool for raising voice is only trusted if its 
 
 ---
 
-## 8. What kills this
+## 9. What kills this
 
 Stated plainly, because the failure modes are more interesting than the features.
 
@@ -135,7 +159,7 @@ Stated plainly, because the failure modes are more interesting than the features
 
 ---
 
-## 9. What it is, in one line
+## 10. What it is, in one line
 
 Not a place to be heard. A place where being heard leaves a record that someone has to answer.
 
