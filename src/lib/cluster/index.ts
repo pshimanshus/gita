@@ -1,4 +1,14 @@
 import type { IncidentRecord } from "@/lib/types";
+import {
+  describeEvidence,
+  effectiveVoices,
+  qualifiesForBrief,
+  standing,
+  type Attestation,
+  type ClaimStanding,
+  type EvidenceLadder,
+} from "@/lib/claim";
+import { assessIntegrity, type CorroborationSignal } from "@/lib/integrity";
 
 /**
  * Pattern clustering — CLAUDE.md non-negotiable #3.
@@ -51,12 +61,27 @@ export interface ClusterSummary {
   filingsSubmitted: number;
   /** Days since the oldest filing in this cluster with no response. */
   longestSilenceDays: number | null;
+
+  /** Countable evidence behind this pattern. Feeds standing; never a verdict. */
+  ladder: EvidenceLadder;
+  standing: ClaimStanding;
+  /** Human-readable evidence line shown to readers in place of a badge. */
+  evidence: string[];
+  integrityFlags: string[];
+  /** True when this pattern is strong enough to publish as a fact brief. */
+  briefable: boolean;
 }
 
 export function summarise(
   key: string,
   records: IncidentRecord[],
   filings: { submittedAt: string; respondedAt: string | null }[] = [],
+  options: {
+    signals?: CorroborationSignal[];
+    attestations?: Attestation[];
+    documents?: number;
+    contested?: boolean;
+  } = {},
 ): ClusterSummary {
   const dates = records.map((r) => r.occurredOn).filter((d): d is string => !!d).sort();
   const now = Date.now();
@@ -64,6 +89,27 @@ export function summarise(
   const silences = filings
     .filter((f) => !f.respondedAt)
     .map((f) => Math.floor((now - Date.parse(f.submittedAt)) / 86_400_000));
+  const longestSilenceDays = silences.length ? Math.max(...silences) : null;
+
+  const integrity = assessIntegrity(options.signals ?? []);
+
+  const districts = new Set(
+    records.map((r) => r.place.district).filter((d): d is string => !!d),
+  );
+  const reportDays = new Set(
+    (options.signals ?? []).map((s) => s.at.slice(0, 10)),
+  );
+
+  const ladder: EvidenceLadder = {
+    voices: records.length,
+    distinctDistricts: Math.max(districts.size, 1),
+    distinctDays: Math.max(reportDays.size, 1),
+    attestations: options.attestations ?? [],
+    documents: options.documents ?? 0,
+    officialResponses: filings.filter((f) => f.respondedAt).length,
+    unansweredDays: longestSilenceDays,
+    integrity: integrity.score,
+  };
 
   return {
     key,
@@ -76,7 +122,12 @@ export function summarise(
     earliestIncident: dates.at(0) ?? null,
     latestIncident: dates.at(-1) ?? null,
     filingsSubmitted: filings.length,
-    longestSilenceDays: silences.length ? Math.max(...silences) : null,
+    longestSilenceDays,
+    ladder,
+    standing: standing(ladder, options.contested),
+    evidence: describeEvidence(ladder),
+    integrityFlags: integrity.flags,
+    briefable: qualifiesForBrief(ladder, options.contested),
   };
 }
 
@@ -99,7 +150,11 @@ export function rankClusters(
   function score(c: ClusterSummary): number {
     // Sublinear in voices: 400 voices should outrank 40, but not by 10x, or
     // one large cluster permanently owns the feed.
-    const corroboration = Math.log2(c.voiceCount + 1) * 10;
+    //
+    // Note this uses *effective* voices — raw count discounted by integrity and
+    // dispersion. Raw count is the number an attacker optimises, so it must
+    // never be the number that decides what rises.
+    const corroboration = Math.log2(effectiveVoices(c.ladder) + 1) * 10;
 
     // Unanswered filings are the strongest signal we have. Silence from an
     // authority is the outcome nothing else in Indian grievance redressal

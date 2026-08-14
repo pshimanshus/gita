@@ -1,9 +1,15 @@
 # Sunwai (सुनवाई)
 
-**A voice-first civic record for India.**
+**The civic voice network for India. Speak. Get corroborated. Become fact.**
 
-> *सुनवाई* means two things at once: being listened to, and being given a hearing in court.
+> *सुनवाई* means two things at once: being listened to, and being given a hearing.
 > In India these have drifted apart. The product exists to put them back together.
+
+What YourStory did for Indian startups — made an ecosystem legible, gave founders somewhere to be seen, and in the seeing made "Indian startups" a thing that existed — this does for civic reality. Not a complaint box. A running, sourced picture of what is actually happening in the country, assembled from primary voice.
+
+**The core loop of the business is one sentence:** anyone can speak about anything; what enough independent people separately lived climbs an evidence ladder; what reaches the top is published as a fact brief that any newsroom can pick up.
+
+Filing assistance — turning a spoken grievance into the RTI or complaint the office accepts — is real, built, and monetizable. It is a service this platform offers. It is not the reason the platform exists.
 
 ---
 
@@ -76,6 +82,44 @@ Rank by engagement and you have rebuilt Twitter with an Indian accent: the most 
 - *Speaker* — anyone, no credentials, no verification required to be heard.
 - *Saathi* — the trained local defender. Verifies, converts voice to filing, walks to the thana with the person. This is the load-bearing role.
 - *Attester* — a lawyer, journalist, or doctor who attests one specific fact within their competence. Not a blanket blue tick. "Dr. X confirms the injuries are consistent with the account" is useful. "Dr. X is verified" is not.
+
+---
+
+## 4b. The evidence ladder, and the thing it must survive
+
+Everything above feeds one mechanism. A claim climbs:
+
+| Standing | What it means |
+|---|---|
+| **spoken** | One person said something happened. That is all it means, and we say so |
+| **corroborated** | Multiple independent sealed voices, organically dispersed in time and place |
+| **attested** | Someone competent vouched for a *specific* fact — "the injuries are consistent with the account", not "this person is verified" |
+| **documented** | Paper exists: an RTI reply, a muster roll, a photograph, an official record |
+| **established** | Documented, corroborated, and an authority was asked and declined to rebut |
+| **contested** | Credible accounts conflict. Shown as conflict; we never resolve it |
+
+**We never issue a "verified" badge.** A badge is a verdict, and a platform that adjudicates truth in India becomes the target of every fight it rules on. Instead we publish the evidence and let the reader conclude: *"37 voices across 4 districts, reported over 11 days, legal attestation, 3 documents, no official response in 74 days."* We are accountable for those counts being real. We are not accountable for the verdict, because we never render one.
+
+### The attack this invites
+
+The moment "corroborated by many" produces "fact", corroboration becomes the thing worth attacking. A platform where 500 accounts can agree something happened is a machine for manufacturing consensus — and the first serious use of such a machine in India would be against a minority. This is not a hypothetical risk to manage later. It is the design problem.
+
+Three properties make manufactured corroboration expensive:
+
+1. **Corroborating costs your own voice.** Ninety seconds, sealed, first-person — not a tap. You cannot brigade with a script, and every speaker leaves an acoustic fingerprint comparable across accounts without ever storing an identity.
+2. **Real events disperse; fabricated ones concentrate.** Same hour, same device pool, same grid cell, same four voices wearing forty names. Dispersion is measured, not assumed.
+3. **The discount hits standing, not visibility.** We do not shadow-ban. We mark the pattern and show the reader: *"corroboration pattern: concentrated in one location, repeated speakers across accounts — counted at 24% weight."*
+
+In the working build, a manufactured cluster of **44 voices ranks below a genuine cluster of 9**, is flagged, and cannot qualify for a fact brief. That behaviour is locked by tests that are treated as safety properties, not features.
+
+### And the one rule that makes it all hold
+
+People must be able to speak about anything — a policy, a politician, a social issue. Refusing opinion would make this a complaint box, not a public square. But opinion and testimony obey different physics:
+
+- **Testimony** — "this happened to me" — is sealed, corroborable, and can reach fact standing.
+- **A take** — "I think X about Y" — is postable, and can *never* be corroborated or become fact.
+
+If takes could ride the corroboration engine, agreement would masquerade as evidence. Corroboration only means something when what is corroborated is a first-person account of a specific event. That single line is what separates a civic voice network from a consensus laundry.
 
 ---
 

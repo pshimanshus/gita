@@ -25,6 +25,27 @@ export const LanguageCode = z.enum([
 ]);
 export type LanguageCode = z.infer<typeof LanguageCode>;
 
+/**
+ * The two object types on the platform, and the line between them.
+ *
+ * People must be able to speak about anything — a social issue, a policy, a
+ * politician. Refusing opinion would make this a complaint box rather than a
+ * public square. But opinion and testimony obey different physics:
+ *
+ *   testimony — "this happened to me". Sealed. Corroborable. Can reach fact
+ *               standing and appear in a published brief.
+ *   take      — "I think X about Y". Never sealed as evidence, never rides the
+ *               corroboration engine, never becomes a fact.
+ *
+ * This split is the load-bearing safety property of the whole system. If takes
+ * could be corroborated, then 500 people agreeing about a community would
+ * manufacture a "fact", and we would have built a machine for laundering
+ * consensus into truth. Corroboration only means something when what is being
+ * corroborated is a first-person account of a specific event.
+ */
+export const PostKind = z.enum(["testimony", "take"]);
+export type PostKind = z.infer<typeof PostKind>;
+
 export const IncidentCategory = z.enum([
   "wage_denial",
   "entitlement_denial",

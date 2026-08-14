@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { rankClusters, summarise, type ClusterSummary } from "@/lib/cluster";
+import type { ClaimStanding } from "@/lib/claim";
 import { DEMO_CLUSTERS } from "@/lib/demo-data";
 
 /**
@@ -18,8 +19,8 @@ export default function Feed({ searchParams }: { searchParams: Promise<{ distric
 async function FeedBody({ searchParams }: { searchParams: Promise<{ district?: string }> }) {
   const { district = null } = await searchParams;
 
-  const clusters = DEMO_CLUSTERS.map(({ key, records, filings }) =>
-    summarise(key, records, filings),
+  const clusters = DEMO_CLUSTERS.map(({ key, records, filings, options }) =>
+    summarise(key, records, filings, options),
   );
   const ranked = rankClusters(clusters, district);
 
@@ -67,13 +68,27 @@ function ClusterCard({ cluster: c }: { cluster: ClusterSummary }) {
         </span>
       </div>
 
-      <p className="mt-3 text-2xl font-bold tabular-nums">
-        {c.voiceCount}
-        <span className="ml-2 text-sm font-normal text-neutral-500">
-          {c.voiceCount === 1 ? "voice" : "voices"}
-          {c.peopleAffected > c.voiceCount && ` · ${c.peopleAffected} people affected`}
-        </span>
+      <div className="mt-3 flex items-center gap-3">
+        <StandingBadge standing={c.standing} />
+        {c.briefable && (
+          <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            Ready for a fact brief
+          </span>
+        )}
+      </div>
+
+      {/* The evidence line, in place of a "verified" badge. Every item here is
+          a countable fact we can defend — never a judgement about the claim. */}
+      <p className="mt-3 text-sm text-neutral-700 dark:text-neutral-300">
+        {c.evidence.join(" · ")}
       </p>
+
+      {c.integrityFlags.length > 0 && (
+        <p className="mt-3 rounded border border-amber-400 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          Corroboration pattern: {c.integrityFlags.join(", ")}. Counted at{" "}
+          {Math.round(c.ladder.integrity * 100)}% weight.
+        </p>
+      )}
 
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
         {rupees > 0 && (
@@ -95,6 +110,28 @@ function ClusterCard({ cluster: c }: { cluster: ClusterSummary }) {
         </p>
       )}
     </article>
+  );
+}
+
+/**
+ * Standing names the kind of evidence present. It is deliberately not a
+ * verdict — we never tell a reader that a claim is true, only what stands
+ * behind it. Being the arbiter of truth in India is a fight we would lose and
+ * should not pick.
+ */
+function StandingBadge({ standing }: { standing: ClaimStanding }) {
+  const styles: Record<ClaimStanding, string> = {
+    spoken: "bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
+    corroborated: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300",
+    attested: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300",
+    documented: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+    established: "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-neutral-950",
+    contested: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300",
+  };
+  return (
+    <span className={`rounded px-2 py-0.5 text-xs font-semibold ${styles[standing]}`}>
+      {standing}
+    </span>
   );
 }
 

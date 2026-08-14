@@ -1,10 +1,12 @@
 # Sunwai · सुनवाई
 
-**Speak what happened. It becomes a sealed record, and the filing the office actually accepts.**
+**Speak. Get corroborated. Become fact.**
 
-A voice-first civic platform for India. People record a grievance in their own language; it is hashed and timestamped as evidence, structured into an incident record, converted into the specific government filing that applies, and — if they choose — published into a feed that surfaces **patterns rather than personalities**.
+The civic voice network for India. Anyone can speak — about anything — in their own language. What they say is sealed as evidence; when enough independent people separately lived the same thing, it climbs an evidence ladder; what reaches the top is published as a **fact brief** any newsroom can pick up.
 
-*Sunwai* means both "being listened to" and "being given a hearing in court." The gap between those two is the product.
+The product is the ladder. Capture, ASR, clustering, and filing assistance all exist to feed it.
+
+*Sunwai* means both "being listened to" and "being given a hearing." The gap between those two is the product.
 
 - **`CONCEPT.md`** — the product thesis, feed mechanics, moderation model, launch wedge
 - **`FEASIBILITY.md`** — researched ground truth on ASR vendors, government APIs, regulation
@@ -31,10 +33,13 @@ For the real pipeline, copy `.env.example` to `.env.local` and add `SARVAM_API_K
 ## The pipeline
 
 ```
-record ──▶ SEAL ──▶ transcribe ──▶ structure ──▶ route ──▶ [publish?]
-           │                                       │
-    sha256 + timestamp,                   RTI / CPGRAMS / NREGA
-    before anything else                  complaint, pre-filled
+record ─▶ SEAL ─▶ transcribe ─▶ structure ─▶ cluster ─▶ LADDER ─▶ fact brief
+          │                                              │
+   sha256 + timestamp,                          integrity-discounted
+   before anything else                         corroboration decides
+                                                        │
+                                                  route ─▶ RTI / CPGRAMS
+                                                        (the later service)
 ```
 
 | Stage | Module | Notes |
@@ -42,8 +47,30 @@ record ──▶ SEAL ──▶ transcribe ──▶ structure ──▶ route �
 | Seal | `src/lib/seal/` | Happens first, unconditionally. A later failure costs a transcript, never the evidence |
 | Transcribe | `src/lib/asr/` | Sarvam primary, mock fallback. Vendor-swappable behind one interface |
 | Structure | `src/lib/structure/` | Schema-forced tool call, Zod-revalidated. Gaps become questions, never guesses |
-| Route | `src/lib/route/` | Statutes selected from a curated table, never recalled by the model |
 | Cluster | `src/lib/cluster/` | Merges reports sharing category + place + counterparty |
+| **Claim** | **`src/lib/claim/`** | **The core.** Evidence ladder, standing, and what qualifies for a brief |
+| **Integrity** | **`src/lib/integrity/`** | **The moat.** Discounts corroboration that looks manufactured |
+| Route | `src/lib/route/` | Statutes selected from a curated table, never recalled by the model |
+
+### Standing, not badges
+
+A claim is `spoken` → `corroborated` → `attested` → `documented` → `established`, or `contested`. There is no "verified" badge anywhere in the system. We publish the evidence — *"37 voices across 4 districts, reported over 11 days, legal attestation, 3 documents, no official response in 74 days"* — and the reader concludes. We are accountable for the counts being real, never for the verdict.
+
+### The attack, and the defense
+
+Once corroboration produces fact, corroboration is what gets attacked. Corroborating costs a sealed 90-second first-person recording, not a tap; `src/lib/integrity/` then discounts corroboration that arrives in bursts, from one grid cell, on few devices, or in repeated voices.
+
+Demo output — a manufactured cluster with **more raw voices than any real one** losing to a genuine 9-voice cluster:
+
+```
+RANK  RAW  EFF   INTEG  STANDING      BRIEF  WHO
+ 1     37  28.1   100%  established   yes    Gram Panchayat, Barwadih
+ 2     14   9.4   100%  established   yes    Circle Office, Barpeta
+ 3      9   5.3   100%  corroborated  no     Primary Health Centre, Sinnar
+ 4     44   5.2    24%  corroborated  no     Coordinated campaign (demo)
+```
+
+`npm test` locks this. Those are safety tests, not feature tests — **never weaken one to make a feature pass.**
 
 ## What this deliberately does not do
 
@@ -58,14 +85,20 @@ That gap is where the revenue is. Software that generates a perfect RTI is a com
 ## Roadmap
 
 **Done — night one**
-- [x] Seal → transcribe → structure → route, running end to end
+- [x] Seal → transcribe → structure → cluster → ladder, running end to end
+- [x] Evidence ladder with descriptive standing and no verified badge
+- [x] Integrity scoring that defeats a 44-voice brigade, with tests
+- [x] Testimony/take split so opinion can never be corroborated into fact
 - [x] Statute table with enforced `unverified` gate on filing-readiness
-- [x] Publishability gate (first-person, dated, placed, named)
-- [x] Cluster keys + engagement-free ranking
-- [x] Recorder UI and pattern feed
+- [x] Cluster keys + engagement-free ranking on effective (not raw) voices
+- [x] Recorder UI and pattern feed showing evidence lines
 - [x] Drizzle schema with sealed-original / published-copy separation
 
 **Next**
+- [ ] Corroboration capture flow — record your own account against a cluster
+- [ ] Voice-print hashing (locality-sensitive, non-invertible) to power speaker distinctness
+- [ ] Take composer, structurally separated from testimony
+- [ ] Fact brief generator + the public wire
 - [ ] Wire Postgres; persist testimony, clusters, case events
 - [ ] Voice-anonymised publish copy (pitch/formant transform)
 - [ ] Read `openQuestions` back as audio in the speaker's language (TTS loop)
