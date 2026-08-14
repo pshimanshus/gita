@@ -3,6 +3,8 @@
 import { useCallback, useState } from "react";
 import { useVoiceCapture } from "./useVoiceCapture";
 import { HoldToSpeak } from "./HoldToSpeak";
+import { ScenarioPicker, syntheticAudio } from "./ScenarioPicker";
+import type { ScenarioId } from "@/lib/demo/scenarios";
 import type { CorroborationOutcome } from "@/lib/corroborate";
 import type { PipelineResult } from "@/lib/pipeline";
 
@@ -22,7 +24,7 @@ export function Corroborator({ clusterKey }: { clusterKey: string }) {
   const [result, setResult] = useState<PipelineResult | null>(null);
 
   const submit = useCallback(
-    async (blob: Blob, durationSeconds: number, capturedAt: number) => {
+    async (blob: Blob, durationSeconds: number, capturedAt: number, scenarioId?: ScenarioId) => {
       setOutcome(null);
       setResult(null);
 
@@ -31,6 +33,7 @@ export function Corroborator({ clusterKey }: { clusterKey: string }) {
       form.append("clusterKey", clusterKey);
       form.append("capturedAt", new Date(capturedAt).toISOString());
       form.append("durationSeconds", String(durationSeconds));
+      if (scenarioId) form.append("scenario", scenarioId);
 
       const res = await fetch("/api/corroborate", { method: "POST", body: form });
       if (!res.ok) throw new Error(`Failed (HTTP ${res.status})`);
@@ -48,6 +51,19 @@ export function Corroborator({ clusterKey }: { clusterKey: string }) {
     maxSeconds: MAX_SECONDS,
     onComplete: submit,
   });
+
+  const [playing, setPlaying] = useState(false);
+  const play = useCallback(
+    async (id: ScenarioId) => {
+      setPlaying(true);
+      try {
+        await submit(syntheticAudio(id), 88, Date.now(), id);
+      } finally {
+        setPlaying(false);
+      }
+    },
+    [submit],
+  );
 
   return (
     <div className="rounded-lg border border-neutral-200 p-6 dark:border-neutral-800">
@@ -70,10 +86,16 @@ export function Corroborator({ clusterKey }: { clusterKey: string }) {
         <p className="text-center text-xs text-neutral-500">
           {state === "recording"
             ? `${MAX_SECONDS - seconds}s left. Release to stop.`
-            : state === "working"
+            : state === "working" || playing
               ? "Sealing, transcribing, and checking whether it matches."
               : "Press and hold."}
         </p>
+
+        <ScenarioPicker
+          onPlay={play}
+          busy={playing || state === "working"}
+          title="No mic? Corroborate with a scenario"
+        />
       </div>
 
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}

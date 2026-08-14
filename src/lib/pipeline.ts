@@ -9,7 +9,8 @@ import { structureTranscript } from "@/lib/structure";
 import { clusterKey } from "@/lib/cluster";
 import { buildFiling, suggestFilings, type FilingDraft } from "@/lib/route";
 import { checkPublishable, IncidentRecord, type LanguageCode, type Seal, type Transcript } from "@/lib/types";
-import { STUB_RECORD } from "@/lib/structure/stub";
+import { stubRecord } from "@/lib/structure/stub";
+import type { ScenarioId } from "@/lib/demo/scenarios";
 
 /**
  * The whole path, in order: seal -> transcribe -> structure -> route.
@@ -31,13 +32,13 @@ export interface PipelineResult {
   degraded: { asr: boolean; structuring: boolean };
 }
 
-function asrChain(): { providers: AsrProvider[]; mocked: boolean } {
+function asrChain(scenarioId: ScenarioId | null): { providers: AsrProvider[]; mocked: boolean } {
   if (env.SARVAM_API_KEY) {
     // Mock stays last so a vendor outage degrades instead of failing — the
     // audio is already sealed by this point either way.
-    return { providers: [new SarvamAsr(env.SARVAM_API_KEY), new MockAsr()], mocked: false };
+    return { providers: [new SarvamAsr(env.SARVAM_API_KEY), new MockAsr(scenarioId)], mocked: false };
   }
-  return { providers: [new MockAsr()], mocked: true };
+  return { providers: [new MockAsr(scenarioId)], mocked: true };
 }
 
 export async function runPipeline(input: {
@@ -47,6 +48,8 @@ export async function runPipeline(input: {
   durationSeconds: number;
   language: LanguageCode | null;
   location?: { lat: number; lon: number } | null;
+  /** Prototype only: replay a fixture instead of guessing. Ignored with real keys. */
+  scenarioId?: ScenarioId | null;
 }): Promise<PipelineResult> {
   // 1. Seal. Before anything else, always.
   const seal = sealAudio(input.audio, {
@@ -56,7 +59,7 @@ export async function runPipeline(input: {
   });
 
   // 2. Transcribe.
-  const { providers, mocked } = asrChain();
+  const { providers, mocked } = asrChain(input.scenarioId ?? null);
   const transcript = await transcribeWithFallback(providers, {
     audio: input.audio,
     mimeType: input.mimeType,
@@ -71,7 +74,7 @@ export async function runPipeline(input: {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     incident = await structureTranscript(transcript, client);
   } else {
-    incident = STUB_RECORD;
+    incident = stubRecord(input.scenarioId);
     structuringStubbed = true;
   }
 

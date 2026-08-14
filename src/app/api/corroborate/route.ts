@@ -4,6 +4,7 @@ import { runPipeline } from "@/lib/pipeline";
 import { corroborate } from "@/lib/corroborate";
 import { findDemoCluster } from "@/lib/demo-data";
 import { LanguageCode } from "@/lib/types";
+import type { ScenarioId } from "@/lib/demo/scenarios";
 
 export const runtime = "nodejs";
 
@@ -62,6 +63,9 @@ export async function POST(request: Request) {
       capturedAt: meta.data.capturedAt,
       durationSeconds: meta.data.durationSeconds,
       language: meta.data.language,
+      // Prototype affordance: replay a named fixture so every branch is reachable
+      // without a microphone. Ignored once a real ASR key is configured.
+      scenarioId: (form.get("scenario") as ScenarioId | null) || null,
       location:
         meta.data.lat !== undefined && meta.data.lon !== undefined
           ? { lat: meta.data.lat, lon: meta.data.lon }

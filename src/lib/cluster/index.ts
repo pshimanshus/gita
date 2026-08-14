@@ -135,6 +135,7 @@ export function summarise(
     officialResponses: filings.filter((f) => f.respondedAt).length,
     unansweredDays: longestSilenceDays,
     integrity: integrity.score,
+    speakerVerified: integrity.detail.speakerAssessable,
   };
 
   return {

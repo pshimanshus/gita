@@ -4,6 +4,8 @@ import { useCallback, useState } from "react";
 import type { PipelineResult } from "@/lib/pipeline";
 import { useVoiceCapture } from "./useVoiceCapture";
 import { HoldToSpeak, captureHint } from "./HoldToSpeak";
+import { ScenarioPicker, syntheticAudio } from "./ScenarioPicker";
+import type { ScenarioId } from "@/lib/demo/scenarios";
 
 /**
  * Press-and-hold capture.
@@ -19,12 +21,13 @@ export function Recorder() {
   const [result, setResult] = useState<PipelineResult | null>(null);
 
   const upload = useCallback(
-    async (blob: Blob, durationSeconds: number, capturedAt: number) => {
+    async (blob: Blob, durationSeconds: number, capturedAt: number, scenarioId?: ScenarioId) => {
       setResult(null);
       const form = new FormData();
       form.append("audio", blob, "testimony.webm");
       form.append("capturedAt", new Date(capturedAt).toISOString());
       form.append("durationSeconds", String(durationSeconds));
+      if (scenarioId) form.append("scenario", scenarioId);
 
       const res = await fetch("/api/testimony", { method: "POST", body: form });
       if (!res.ok) throw new Error(`Upload failed (HTTP ${res.status})`);
@@ -38,6 +41,19 @@ export function Recorder() {
     onComplete: upload,
   });
 
+  const [playing, setPlaying] = useState(false);
+  const play = useCallback(
+    async (id: ScenarioId) => {
+      setPlaying(true);
+      try {
+        await upload(syntheticAudio(id), 88, Date.now(), id);
+      } finally {
+        setPlaying(false);
+      }
+    },
+    [upload],
+  );
+
   return (
     <div className="flex flex-col items-center gap-6">
       <HoldToSpeak
@@ -49,8 +65,10 @@ export function Recorder() {
       />
 
       <p className="text-sm text-neutral-500 text-center max-w-xs">
-        {captureHint(state, seconds, MAX_SECONDS)}
+        {playing ? "Sealing and structuring…" : captureHint(state, seconds, MAX_SECONDS)}
       </p>
+
+      <ScenarioPicker onPlay={play} busy={playing || state === "working"} />
 
       {error && <p className="text-sm text-red-600">{error}</p>}
       {result && <ResultView result={result} />}

@@ -41,6 +41,7 @@ const ladder = (over: Partial<EvidenceLadder> = {}): EvidenceLadder => ({
   officialResponses: 0,
   unansweredDays: null,
   integrity: 1,
+  speakerVerified: true,
   ...over,
 });
 

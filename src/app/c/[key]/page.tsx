@@ -49,6 +49,20 @@ export default async function ClusterPage({ params }: PageProps<"/c/[key]">) {
         )}
       </section>
 
+      {c.briefable && (
+        <Link
+          href={`/brief/${encodeURIComponent(c.key)}`}
+          className="mt-4 block rounded-lg border border-emerald-300 bg-emerald-50 p-4 transition-colors hover:border-emerald-500 dark:border-emerald-900 dark:bg-emerald-950/40"
+        >
+          <span className="font-semibold text-emerald-900 dark:text-emerald-200">
+            Read the fact brief →
+          </span>
+          <span className="mt-1 block text-sm text-emerald-900/80 dark:text-emerald-200/80">
+            This pattern qualifies for publication. Sourced, countable, ready for a newsroom.
+          </span>
+        </Link>
+      )}
+
       <div className="mt-8">
         <Corroborator clusterKey={c.key} />
       </div>

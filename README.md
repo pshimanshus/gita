@@ -14,19 +14,35 @@ The product is the ladder. Capture, ASR, clustering, and filing assistance all e
 
 ---
 
-## Run it
+## Walk the prototype
 
 ```bash
 npm install
 npm run dev
 ```
 
-No API keys needed. With none set, the pipeline runs a realistic code-mixed MGNREGA wage-delay fixture through mock ASR and a stub structurer, so the sealing, routing, and clustering stages are all exercisable on a fresh clone.
+**No API keys, no microphone, no database.** Every screen is reachable, and every branch of the logic can be triggered deliberately — open the scenario picker under any record button and pick one.
 
-For the real pipeline, copy `.env.example` to `.env.local` and add `SARVAM_API_KEY` (₹1,000 free credits) and `ANTHROPIC_API_KEY`.
+Real ASR is deliberately *not* the prototype path: it needs mic permission and returns something different every run, so you can't walk anyone through a flow. The transcript is replayed from a fixture; everything downstream is real — genuinely hashed and sealed, genuinely matched, genuinely scored.
 
-- `/` — press-and-hold recorder, then the sealed hash, the structured record, the open questions, and the generated filings
-- `/feed` — clusters ranked by corroboration, silence, and stake. No engagement signals anywhere
+**The five-minute walkthrough:**
+
+1. **`/`** — hold the button (or play *Wage delay — Latehar*). You get the sealed SHA-256, the structured record, the open questions it wants to ask back *in Hinglish*, and three pre-filled filings.
+2. **`/feed`** — patterns, not posts. Note the manufactured 44-voice cluster sitting below a real 9-voice one.
+3. **Open the Latehar cluster** → the evidence line, and the standing.
+4. **Corroborate it** with each scenario in turn — this is the core mechanic, and each one lands differently:
+
+   | Scenario | Outcome |
+   |---|---|
+   | Wage delay — Latehar | `corroborates / exact` — counted as an independent voice |
+   | Same block, office named differently | `corroborates / partial` — counted, flagged for review |
+   | Health centre — Nashik | `new_pattern` — real testimony, different story, not a rejection |
+   | An opinion | `not_testimony` — postable, never corroborating |
+   | Reported for a neighbour | `not_testimony` — publishable, never an *independent* voice |
+
+5. **`/brief/[key]`** — the payoff. What a newsroom picks up.
+
+For the real pipeline, copy `.env.example` to `.env.local` and add `SARVAM_API_KEY` (₹1,000 free credits) and `ANTHROPIC_API_KEY`. The scenario picker is ignored once a real ASR key is set.
 
 ---
 

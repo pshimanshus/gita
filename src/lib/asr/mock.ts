@@ -1,22 +1,23 @@
 import { Transcript } from "@/lib/types";
+import { scenario, type ScenarioId } from "@/lib/demo/scenarios";
 import type { AsrInput, AsrProvider } from "./index";
 
 /**
- * Offline provider. No network, no API key.
+ * Offline provider. No network, no API key, no microphone required.
  *
  * This is the default in dev so the whole pipeline is runnable by anyone who
- * clones the repo. It returns a realistic code-mixed MGNREGA wage-delay
- * account — the launch wedge (CONCEPT.md §8) — so the structuring and routing
- * stages get exercised against representative input rather than lorem ipsum.
+ * clones the repo, and it is what makes the prototype walkable: it replays a
+ * chosen scenario fixture instead of guessing, so every UI branch can be
+ * reached deliberately. See src/lib/demo/scenarios.ts.
  */
 export class MockAsr implements AsrProvider {
   readonly id = "mock:fixture";
 
-  constructor(private readonly fixture = DEFAULT_FIXTURE) {}
+  constructor(private readonly scenarioId: ScenarioId | null = null) {}
 
   async transcribe(input: AsrInput): Promise<Transcript> {
     return Transcript.parse({
-      text: this.fixture,
+      text: scenario(this.scenarioId).transcript,
       language: input.language ?? "hi-IN",
       provider: this.id,
       confidence: 1,
@@ -25,9 +26,4 @@ export class MockAsr implements AsrProvider {
   }
 }
 
-export const DEFAULT_FIXTURE =
-  "Mera naam nahi bataana chahta hoon. Main Latehar district ke Barwadih block mein rehta hoon. " +
-  "Humne MGNREGA ke tehat kaam kiya tha, talab khudai ka kaam, 22 May ko humara kaam khatam hua. " +
-  "Aaj tak paisa nahi aaya, gyarah hafte ho gaye. Mera job card number JH-14-002-0451-8821 hai. " +
-  "Panchayat sachiv ko teen baar bola, wo bolte hain fund nahi aaya hai. " +
-  "Humare saath chaudah aadmi the sab ka same haal hai. Lagbhag chaudah hazaar rupya baaki hai humara.";
+export const DEFAULT_FIXTURE = scenario("wage_delay").transcript;

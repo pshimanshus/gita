@@ -48,6 +48,12 @@ export interface EvidenceLadder {
    * looks organic; low values mean it looks manufactured.
    */
   integrity: number;
+  /**
+   * False when speaker distinctness could not be checked — currently always
+   * false, since src/lib/voiceprint is a null implementation. Surfaced in the
+   * fact brief so a reader is never left assuming a check that never ran.
+   */
+  speakerVerified: boolean;
 }
 
 /**
