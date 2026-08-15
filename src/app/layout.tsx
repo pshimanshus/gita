@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, Karla, Mukta } from "next/font/google";
+import { Manrope, Mukta } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 
-// Warm editorial serif for headlines and briefs — the brief is the one thing
-// here meant to read like journalism.
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
-// Humanist grotesque with a little character; carries the interface.
-const karla = Karla({ variable: "--font-karla", subsets: ["latin"] });
+// Geometric grotesque — the closest thing on Google Fonts to the system face
+// these screens are designed against, with a little more character.
+const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
 // Indian Type Foundry humanist face. Most of what a speaker reads is in their
 // own script, so it gets a real face rather than a system fallback.
 const mukta = Mukta({
@@ -17,16 +15,13 @@ const mukta = Mukta({
 });
 
 export const metadata: Metadata = {
-  title: "Sunwai · सुनवाई",
+  title: "Sunwai",
   description: "Speak. Get heard. Be counted.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${fraunces.variable} ${karla.variable} ${mukta.variable} h-full`}
-    >
+    <html lang="en" className={`${manrope.variable} ${mukta.variable} h-full`}>
       <body className="min-h-full">
         <AppShell>{children}</AppShell>
       </body>

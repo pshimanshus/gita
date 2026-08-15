@@ -1,34 +1,32 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   SUNWAI — warm, light, human
+   SUNWAI — minimal, iOS-native feel
    ----------------------------------------------------------------------------
-   The content is a human voice. Everything here exists to get out of its way.
-   Chrome is quiet, surfaces are calm, colour is rationed. Personality comes
-   from typography, waveforms, and motion — never from texture piled on every
-   surface.
+   Cool grey ground, pure white cards floating on it, generous radii, soft deep
+   shadows, near-monochrome. One decision per screen. Colour is rationed to a
+   single amber accent plus semantic green/red, so when something IS coloured it
+   means something.
    ========================================================================= */
 
 @theme {
-  /* Warm paper, not clinical white */
-  --color-paper: #faf7f0;
+  --color-bg: #f0f0f3;
   --color-card: #ffffff;
-  --color-sunk: #f3efe6;
+  --color-sunk: #e8e8ec;
 
-  --color-ink: #17150f;
-  --color-ink-2: #46403a;
-  --color-muted: #8a8172;
-  --color-line: #e9e2d6;
+  --color-ink: #111113;
+  --color-ink-2: #3c3c43;
+  --color-muted: #8e8e93;
+  --color-line: #e5e5ea;
 
-  /* Rationed accents */
-  --color-marigold: #e08b2b;
-  --color-forest: #2f6b4f;
-  --color-rust: #b5442e;
-  --color-sky: #3a6ea5;
+  --color-amber: #f5a524;
+  --color-green: #2fb457;
+  --color-red: #f0434a;
 
-  --font-display: var(--font-fraunces);
-  --font-sans: var(--font-karla);
+  --font-sans: var(--font-manrope);
   --font-deva: var(--font-mukta);
+
+  --radius-card: 1.75rem;
 }
 
 :root {
@@ -36,72 +34,93 @@
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-bg);
   color: var(--color-ink);
-  font-family: var(--font-sans), var(--font-deva), system-ui, sans-serif;
+  font-family: var(--font-sans), var(--font-deva), -apple-system, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.011em;
 }
 
 .deva {
   font-family: var(--font-deva), sans-serif;
 }
 
-/* --- Cards: soft, warm, barely-there lift ------------------------------- */
-/* In the components layer so utilities still win. Declared bare, `.card` would
-   sit after Tailwind's utilities and its background would silently defeat any
-   `bg-*` tint applied alongside it — white text on a white card. */
 @layer components {
+  /* Floating white card. In the components layer so bg-* utilities still win. */
   .card {
     background-color: var(--color-card);
-    border: 1px solid var(--color-line);
-    border-radius: 1.15rem;
-    box-shadow: 0 1px 2px rgba(23, 21, 15, 0.04), 0 8px 24px -12px rgba(23, 21, 15, 0.09);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 1px 2px rgba(17, 17, 19, 0.03),
+      0 6px 16px -6px rgba(17, 17, 19, 0.06),
+      0 22px 44px -22px rgba(17, 17, 19, 0.14);
+  }
+
+  /* Circular icon button — the back/close pattern from iOS sheets. */
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background-color: var(--color-sunk);
+    color: var(--color-ink-2);
+    transition: transform 120ms ease, background-color 120ms ease;
+  }
+  .icon-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* The big centred question. Two lines, tight, heavy. */
+  .question {
+    font-size: 1.75rem;
+    line-height: 1.18;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-align: center;
+    text-wrap: balance;
   }
 }
 
-/* --- Waveform bars ------------------------------------------------------- */
+/* --- Waveform ------------------------------------------------------------ */
 .bar {
   border-radius: 999px;
   transition: background-color 140ms linear;
 }
 
 @keyframes bar-live {
-  0%, 100% { transform: scaleY(0.35); }
+  0%, 100% { transform: scaleY(0.3); }
   50% { transform: scaleY(1); }
 }
-.bar-live {
-  animation: bar-live 0.7s ease-in-out infinite;
-}
+.bar-live { animation: bar-live 0.75s ease-in-out infinite; }
 
-/* --- Entrance ------------------------------------------------------------ */
+/* --- Motion -------------------------------------------------------------- */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.rise { animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.rise { animation: rise 0.42s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
 
-@keyframes swell {
-  from { opacity: 0; transform: scale(0.94); }
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.9); }
   to { opacity: 1; transform: scale(1); }
 }
-.swell { animation: swell 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.pop { animation: pop 0.5s cubic-bezier(0.22, 1.1, 0.36, 1) both; }
 
-/* Ring that breathes while recording. */
-@keyframes breathe {
-  0% { box-shadow: 0 0 0 0 rgba(181, 68, 46, 0.35); }
-  70% { box-shadow: 0 0 0 22px rgba(181, 68, 46, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(181, 68, 46, 0); }
+@keyframes halo {
+  0% { box-shadow: 0 0 0 0 rgba(240, 67, 74, 0.3); }
+  70% { box-shadow: 0 0 0 24px rgba(240, 67, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(240, 67, 74, 0); }
 }
-.breathe { animation: breathe 1.6s ease-out infinite; }
+.halo { animation: halo 1.7s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .swell, .breathe, .bar-live { animation: none; }
+  .rise, .pop, .halo, .bar-live { animation: none; }
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-marigold) 35%, transparent);
+  background: color-mix(in srgb, var(--color-amber) 30%, transparent);
 }
 
-/* Hide scrollbars on horizontal voice rails without losing scroll. */
 .no-bar::-webkit-scrollbar { display: none; }
 .no-bar { scrollbar-width: none; }

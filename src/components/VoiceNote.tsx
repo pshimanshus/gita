@@ -79,7 +79,7 @@ export function VoiceNote({
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? "Pause" : "Play this voice"}
           className={`grid size-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95 ${
-            playing ? "bg-ink text-paper" : "bg-marigold text-white"
+            playing ? "bg-ink text-white" : "bg-sunk text-ink"
           }`}
         >
           {playing ? (
@@ -103,21 +103,21 @@ export function VoiceNote({
                 className="bar flex-1"
                 style={{
                   height: `${v * 100}%`,
-                  background: played ? "var(--color-ink)" : "var(--color-line)",
+                  background: played ? "var(--color-ink)" : "var(--color-sunk)",
                 }}
               />
             );
           })}
         </div>
 
-        <span className="w-9 shrink-0 text-right font-mono text-xs tabular-nums text-muted">
+        <span className="w-10 shrink-0 text-right text-[12.5px] font-semibold tabular-nums text-muted">
           {Math.floor(shown / 60)}:{String(shown % 60).padStart(2, "0")}
         </span>
       </div>
 
       {transcript && (
         <p
-          className={`deva mt-3 text-[15px] leading-relaxed ${
+          className={`deva mt-3.5 text-[14.5px] leading-relaxed ${
             playing ? "text-ink" : "text-ink-2"
           }`}
         >
@@ -138,7 +138,7 @@ export function LiveWave({ active }: { active: boolean }) {
           className={`bar w-1.5 ${active ? "bar-live" : ""}`}
           style={{
             height: `${28 + Math.sin(i * 1.3) * 18}%`,
-            background: active ? "var(--color-rust)" : "var(--color-line)",
+            background: active ? "var(--color-red)" : "var(--color-sunk)",
             animationDelay: `${(i % 7) * 90}ms`,
           }}
         />

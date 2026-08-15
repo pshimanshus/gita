@@ -4,55 +4,48 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/", label: "Sunte hain", en: "Listen" },
-  { href: "/wire", label: "Tathya", en: "Facts" },
+  { href: "/", label: "Aawazein" },
+  { href: "/wire", label: "Tathya" },
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  // Guided flows own the whole screen. Chrome competing with the question is
+  // exactly what makes an app feel like a form.
+  const bare = path.startsWith("/speak");
+
+  if (bare) {
+    return <div className="mx-auto min-h-dvh max-w-[520px] bg-bg">{children}</div>;
+  }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[520px] flex-col bg-paper">
-      <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md">
-        <div className="flex items-center justify-between px-5 py-3.5">
-          <Link href="/" className="flex items-baseline gap-2">
-            <span className="deva text-[22px] font-bold leading-none">सुनवाई</span>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
-              Sunwai
-            </span>
-          </Link>
-          <span className="text-[11px] text-muted">No likes · No followers</span>
-        </div>
-      </header>
-
+    <div className="mx-auto flex min-h-dvh max-w-[520px] flex-col bg-bg">
       <main className="flex-1 pb-32">{children}</main>
 
-      <nav className="fixed bottom-0 z-50 w-full max-w-[520px] border-t border-line bg-card/95 backdrop-blur-md">
-        <div className="grid grid-cols-3 items-center px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+      {/* Floating pill, not a full-width bar — keeps the ground visible. */}
+      <nav className="fixed bottom-0 left-1/2 z-50 w-full max-w-[520px] -translate-x-1/2 px-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="card flex items-center gap-2 p-2">
           {TABS.map((t, i) => {
             const active = path === t.href;
             return (
               <Link
                 key={t.href}
                 href={t.href}
-                className={`flex flex-col items-center gap-0.5 py-2 ${i === 1 ? "order-3" : "order-1"}`}
+                className={`flex-1 rounded-full py-3 text-center text-[14px] font-bold transition-colors ${
+                  active ? "bg-sunk text-ink" : "text-muted"
+                } ${i === 1 ? "order-3" : "order-1"}`}
               >
-                <span className={`deva text-[13px] ${active ? "font-bold text-ink" : "text-muted"}`}>
-                  {t.label}
-                </span>
-                <span
-                  className={`h-[3px] w-5 rounded-full ${active ? "bg-marigold" : "bg-transparent"}`}
-                />
+                {t.label}
               </Link>
             );
           })}
 
-          {/* Speaking is the product, so it is the middle of the bar. */}
           <Link
             href="/speak"
-            className="order-2 mx-auto -mt-7 flex size-[60px] items-center justify-center rounded-full bg-rust shadow-lg shadow-rust/25 ring-4 ring-paper transition-transform active:scale-95"
+            aria-label="Boliye"
+            className="order-2 grid size-12 shrink-0 place-items-center rounded-full bg-ink text-white transition-transform active:scale-90"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round">
               <rect x="9" y="2" width="6" height="12" rx="3" fill="white" stroke="none" />
               <path d="M5 11a7 7 0 0 0 14 0M12 18v4" />
             </svg>

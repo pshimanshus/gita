@@ -28,10 +28,10 @@ export function ScenarioPicker({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="rounded-xl border border-dashed border-line bg-sunk/60 p-3">
+    <div className="rounded-[1.4rem] bg-sunk/60 p-3.5">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between text-[12.5px] font-medium text-muted"
+        className="flex w-full items-center justify-between text-[13px] font-semibold text-muted"
       >
         <span>Mic nahi hai? Ek sample chalaake dekhein</span>
         <span>{open ? "−" : "+"}</span>
@@ -44,9 +44,9 @@ export function ScenarioPicker({
               <button
                 disabled={busy}
                 onClick={() => onPlay(s.id)}
-                className="w-full rounded-lg bg-card px-3 py-2.5 text-left transition-colors hover:bg-line/40 disabled:opacity-40"
+                className="w-full rounded-2xl bg-card px-4 py-3 text-left transition-colors hover:bg-line/40 disabled:opacity-40"
               >
-                <span className="block text-[13.5px] font-medium">{s.label}</span>
+                <span className="block text-[13.5px] font-bold">{s.label}</span>
                 <span className="mt-0.5 block text-[12px] leading-snug text-muted">{s.teaches}</span>
               </button>
             </li>

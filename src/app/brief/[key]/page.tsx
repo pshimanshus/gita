@@ -21,21 +21,21 @@ export default async function BriefPage({ params }: PageProps<"/brief/[key]">) {
   const brief = buildBrief(c);
 
   return (
-    <article className="px-5 pt-5">
+    <article className="px-5 pt-6">
       <Link href={`/c/${slugOf(c.key)}`} className="text-[13px] text-muted">
         ‹ Aawazein
       </Link>
 
       {!c.briefable && (
-        <p className="mt-4 rounded-xl bg-marigold/12 px-4 py-3 text-[13px] leading-relaxed">
+        <p className="mt-4 rounded-[1.4rem] bg-amber/12 px-5 py-4 text-[13px] leading-relaxed">
           Yeh abhi chhapne layak nahi hai. Sirf format dikhane ke liye khula hai.
         </p>
       )}
 
-      <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-marigold">
+      <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-amber">
         Sunwai · Fact brief
       </p>
-      <h1 className="mt-2 font-display text-[30px] font-semibold leading-[1.15] tracking-tight">
+      <h1 className="mt-2 text-[29px] font-extrabold leading-[1.14] tracking-[-0.03em]">
         {brief.headline}
       </h1>
       <p className="mt-2.5 text-[13px] text-muted">{brief.dateline}</p>
@@ -44,7 +44,7 @@ export default async function BriefPage({ params }: PageProps<"/brief/[key]">) {
         <ul className="space-y-3">
           {brief.established.map((e) => (
             <li key={e} className="flex gap-3">
-              <span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-forest" />
+              <span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-green" />
               <span>{e}</span>
             </li>
           ))}
@@ -67,7 +67,7 @@ export default async function BriefPage({ params }: PageProps<"/brief/[key]">) {
         <ul className="space-y-3">
           {brief.openQuestions.map((q) => (
             <li key={q} className="flex gap-3">
-              <span className="font-display font-semibold text-marigold">?</span>
+              <span className="font-extrabold text-amber">?</span>
               <span>{q}</span>
             </li>
           ))}
@@ -80,7 +80,7 @@ export default async function BriefPage({ params }: PageProps<"/brief/[key]">) {
           timestamped at capture; originals are encrypted and released only on the speaker&apos;s
           explicit instruction. Newsrooms can request contact with speakers who opted in.
         </p>
-        <p className="mt-4 rounded-xl bg-sunk px-4 py-3 text-[13px] leading-relaxed text-ink-2">
+        <p className="mt-4 rounded-[1.4rem] bg-sunk/70 px-5 py-4 text-[13px] leading-relaxed text-ink-2">
           Sunwai does not certify claims as true and issues no verified badge. We are accountable
           for these counts being accurate — not for the conclusion drawn from them.
         </p>
@@ -99,7 +99,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">
         {title}
       </h2>
-      <div className="font-display text-[16px] leading-[1.65]">{children}</div>
+      <div className="text-[15.5px] leading-[1.6]">{children}</div>
     </section>
   );
 }
