@@ -6,14 +6,12 @@ import { SCENARIO_LIST, type ScenarioId } from "@/lib/demo/scenarios";
 /**
  * Prototype affordance: walk a scenario without a microphone.
  *
- * Every other stage stays real — the bytes below are genuinely hashed and
- * sealed, the record genuinely clustered and matched, the ladder genuinely
- * scored. Only the transcript is replayed, because real ASR returns something
- * different every run and you cannot walk a reviewer through a flow that
- * changes underneath them.
+ * Only the transcript is replayed. The bytes are genuinely hashed and sealed,
+ * the record genuinely clustered and matched, the ladder genuinely scored —
+ * real ASR just returns something different every run, and you cannot walk
+ * someone through a flow that changes underneath them.
  */
 
-/** A few hundred bytes standing in for audio. Sealed for real. */
 export function syntheticAudio(scenarioId: ScenarioId): Blob {
   const seed = [...scenarioId].reduce((a, c) => a + c.charCodeAt(0), 0);
   const bytes = new Uint8Array(2048).map((_, i) => (i * 31 + seed) % 256);
@@ -23,39 +21,33 @@ export function syntheticAudio(scenarioId: ScenarioId): Blob {
 export function ScenarioPicker({
   onPlay,
   busy,
-  title = "no mic? play a scenario",
 }: {
   onPlay: (id: ScenarioId) => void;
   busy: boolean;
-  title?: string;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="w-full">
+    <div className="rounded-xl border border-dashed border-line bg-sunk/60 p-3">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-2 border-y border-dashed border-smudge/40 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-smudge"
+        className="flex w-full items-center justify-between text-[12.5px] font-medium text-muted"
       >
-        <span className="text-riso-yellow">{open ? "▾" : "▸"}</span> {title}
+        <span>Mic nahi hai? Ek sample chalaake dekhein</span>
+        <span>{open ? "−" : "+"}</span>
       </button>
 
       {open && (
-        <ul className="mt-3 space-y-2">
-          {SCENARIO_LIST.map((s, i) => (
+        <ul className="mt-3 space-y-1.5">
+          {SCENARIO_LIST.map((s) => (
             <li key={s.id}>
               <button
                 disabled={busy}
                 onClick={() => onPlay(s.id)}
-                className="w-full border-l-4 border-riso-teal bg-ink-2 px-3 py-2.5 text-left transition-colors hover:bg-ink-3 disabled:opacity-40"
-                style={{ borderLeftColor: `var(--color-riso-${["teal", "pink", "blue", "yellow", "red"][i % 5]})` }}
+                className="w-full rounded-lg bg-card px-3 py-2.5 text-left transition-colors hover:bg-line/40 disabled:opacity-40"
               >
-                <span className="block font-mono text-[11px] font-bold uppercase tracking-wide text-paper">
-                  {s.label}
-                </span>
-                <span className="mt-0.5 block font-mono text-[10px] leading-relaxed text-smudge">
-                  {s.teaches}
-                </span>
+                <span className="block text-[13.5px] font-medium">{s.label}</span>
+                <span className="mt-0.5 block text-[12px] leading-snug text-muted">{s.teaches}</span>
               </button>
             </li>
           ))}

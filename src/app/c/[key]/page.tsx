@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { summarise } from "@/lib/cluster";
-import { findDemoCluster } from "@/lib/demo-data";
+import { findDemoCluster, slugOf, type DemoVoice } from "@/lib/demo-data";
 import { Corroborator } from "@/components/Corroborator";
-import { StandingStamp } from "@/components/StandingStamp";
+import { VoiceNote } from "@/components/VoiceNote";
+import { Avatar } from "@/components/Avatar";
 
 export default async function ClusterPage({ params }: PageProps<"/c/[key]">) {
   const { key } = await params;
@@ -11,77 +12,102 @@ export default async function ClusterPage({ params }: PageProps<"/c/[key]">) {
   if (!demo) notFound();
 
   const c = summarise(demo.key, demo.records, demo.filings, demo.options);
+  const voices = demo.voices as DemoVoice[];
   const rupees = Math.round(c.totalClaimedPaise / 100);
 
   return (
-    <div className="px-4 pt-5">
-      <Link href="/" className="font-mono text-[10px] uppercase tracking-[0.2em] text-smudge">
-        ← all patterns
-      </Link>
+    <div>
+      <div className="px-4 pt-4">
+        <Link href="/" className="text-[13px] text-muted">
+          ‹ Wapas
+        </Link>
 
-      <header className="mt-4">
-        <div className="flex items-start justify-between gap-3">
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-riso-yellow">
-            {c.district} / {c.category.replace(/_/g, " ")}
-          </span>
-          <StandingStamp standing={c.standing} />
-        </div>
-        <h1 className="mt-2 font-display text-[2.2rem] uppercase leading-[0.92] tracking-tight">
-          {c.counterparty ?? "Unnamed counterparty"}
-        </h1>
-      </header>
+        <header className="mt-3">
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted">
+            {c.district}
+          </p>
+          <h1 className="mt-1 font-display text-[25px] font-semibold leading-snug tracking-tight">
+            {c.counterparty}
+          </h1>
+        </header>
 
-      {/* The evidence, never a verdict. */}
-      <section className="paste mt-6 border-y-2 border-paper py-4">
-        <h2 className="font-mono text-[10px] uppercase tracking-[0.2em] text-smudge">
-          What stands behind this
-        </h2>
-        <p className="mt-3 font-display text-xl uppercase leading-tight tracking-tight">
-          {c.evidence.join(" · ")}
-        </p>
-        {rupees > 0 && (
-          <p className="mt-3 font-mono text-[11px] leading-relaxed text-smudge">
-            ₹{rupees.toLocaleString("en-IN")} claimed across {c.voiceCount} accounts
-            {c.peopleAffected > c.voiceCount && (
-              // Speakers' own estimates overlap, so summing them overcounts.
-              // Shown as a reported ceiling, never as a headcount we stand behind.
-              <> · speakers report up to {c.peopleAffected} people affected</>
+        {/* The count, as people rather than a metric. */}
+        <div className="card mt-5 p-5 text-center">
+          <p className="font-display text-[44px] font-semibold leading-none">{c.voiceCount}</p>
+          <p className="mt-1 text-[15px]">logon ne alag-alag yahi baat kahi</p>
+          <p className="mt-3 text-[13px] leading-relaxed text-muted">{c.evidence.join(" · ")}</p>
+
+          <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 border-t border-line pt-3 text-[13px]">
+            {rupees > 0 && (
+              <span>
+                <strong className="font-semibold">₹{rupees.toLocaleString("en-IN")}</strong>{" "}
+                <span className="text-muted">baaki</span>
+              </span>
             )}
+            {c.longestSilenceDays !== null && (
+              <span className="text-rust">
+                <strong className="font-semibold">{c.longestSilenceDays} din</strong> se koi jawab
+                nahi
+              </span>
+            )}
+          </div>
+        </div>
+
+        {c.integrityFlags.length > 0 && (
+          <p className="mt-4 rounded-xl bg-marigold/10 px-4 py-3 text-[13px] leading-relaxed">
+            <strong className="font-semibold">Yeh pattern shaq ke daayre mein hai.</strong> Bahut si
+            aawazein ek hi jagah se, ek hi waqt, kam devices se aayi hain. Isliye humne inhe poora
+            wazan nahi diya — sirf {Math.round(c.ladder.integrity * 100)}%.
           </p>
         )}
-        <p className="mt-3 font-mono text-[10px] leading-relaxed text-smudge/80">
-          We publish the evidence, not a verdict. Nothing here carries a “verified” badge, and
-          nothing ever will.
-        </p>
-      </section>
 
-      {c.integrityFlags.length > 0 && (
-        <p className="mt-4 border-l-4 border-riso-pink bg-riso-pink/10 px-3 py-2 font-mono text-[10px] leading-relaxed">
-          <span className="font-bold uppercase tracking-wider text-riso-pink">pattern flagged</span>
-          <br />
-          {c.integrityFlags.join(", ")}. Counted at {Math.round(c.ladder.integrity * 100)}% weight.
-        </p>
-      )}
-
-      {c.briefable && (
-        <Link
-          href={`/brief/${encodeURIComponent(c.key)}`}
-          className="mt-6 block bg-riso-teal px-4 py-3 text-ink"
-        >
-          <span className="font-display text-sm uppercase tracking-wide">Read the fact brief →</span>
-          <span className="mt-0.5 block font-mono text-[10px] leading-relaxed">
-            Sourced, countable, ready for a newsroom.
-          </span>
-        </Link>
-      )}
-
-      <div className="mt-8">
-        <Corroborator clusterKey={c.key} />
+        {c.briefable && (
+          <Link
+            href={`/brief/${slugOf(c.key)}`}
+            className="card mt-4 flex items-center gap-3 border-forest/30 bg-forest/5 p-4"
+          >
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-forest text-white">
+              ✓
+            </span>
+            <span className="flex-1">
+              <span className="block text-[15px] font-semibold text-forest">Tathya taiyaar hai</span>
+              <span className="block text-[12.5px] text-muted">
+                Koi bhi patrakaar ise uthaa sakta hai
+              </span>
+            </span>
+            <span className="text-forest">›</span>
+          </Link>
+        )}
       </div>
 
-      <p className="mt-8 pb-4 font-mono text-[10px] leading-relaxed text-smudge/60">
-        Demo cluster. Corroboration runs the real pipeline — genuinely sealed, structured, matched.
-      </p>
+      {/* The chorus. This is what a cluster actually is. */}
+      <section className="mt-7">
+        <h2 className="px-4 text-[13px] font-semibold uppercase tracking-wider text-muted">
+          Sab aawazein
+        </h2>
+        <ul className="mt-3 space-y-3 px-4">
+          {voices.map((v, i) => (
+            <li key={v.id} className="card p-4 rise" style={{ animationDelay: `${i * 60}ms` }}>
+              <div className="mb-3 flex items-center gap-2.5">
+                <Avatar seed={v.id} size={30} />
+                <p className="text-[13px] text-muted">
+                  {v.language} · {v.ago}
+                </p>
+              </div>
+              <VoiceNote seed={v.id} seconds={v.seconds} transcript={v.said} compact />
+            </li>
+          ))}
+          {c.voiceCount > voices.length && (
+            <li className="py-2 text-center text-[13px] text-muted">
+              + {c.voiceCount - voices.length} aur aawazein
+            </li>
+          )}
+        </ul>
+      </section>
+
+      <div className="mt-8 px-4">
+        <Corroborator clusterKey={c.key} nextVoiceNumber={c.voiceCount + 1} district={c.district} />
+      </div>
     </div>
   );
 }

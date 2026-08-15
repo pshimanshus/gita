@@ -1,34 +1,31 @@
 import type { Metadata } from "next";
-import { Archivo, Archivo_Black, Space_Mono, Anek_Devanagari } from "next/font/google";
+import { Fraunces, Karla, Mukta } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"] });
-const archivoBlack = Archivo_Black({
-  variable: "--font-archivo-black",
-  subsets: ["latin"],
-  weight: "400",
+// Warm editorial serif for headlines and briefs — the brief is the one thing
+// here meant to read like journalism.
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
+// Humanist grotesque with a little character; carries the interface.
+const karla = Karla({ variable: "--font-karla", subsets: ["latin"] });
+// Indian Type Foundry humanist face. Most of what a speaker reads is in their
+// own script, so it gets a real face rather than a system fallback.
+const mukta = Mukta({
+  variable: "--font-mukta",
+  subsets: ["devanagari", "latin"],
+  weight: ["400", "500", "600", "700"],
 });
-// Typewriter, because the evidence layer should read like something typed and
-// filed rather than something rendered.
-const spaceMono = Space_Mono({
-  variable: "--font-space-mono",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
-// Most of what a speaker reads is in their own script. Not an afterthought.
-const anek = Anek_Devanagari({ variable: "--font-anek", subsets: ["devanagari", "latin"] });
 
 export const metadata: Metadata = {
-  title: "सुनवाई · SUNWAI",
-  description: "Speak. Get corroborated. Become fact.",
+  title: "Sunwai · सुनवाई",
+  description: "Speak. Get heard. Be counted.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${archivoBlack.variable} ${spaceMono.variable} ${anek.variable} h-full`}
+      className={`${fraunces.variable} ${karla.variable} ${mukta.variable} h-full`}
     >
       <body className="min-h-full">
         <AppShell>{children}</AppShell>
