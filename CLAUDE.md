@@ -52,7 +52,7 @@ These are architectural, not stylistic. A change that violates one of these is w
 ## Layout
 
 ```
-src/app/              routes; (public) feed, (record) capture, api/
+src/app/              / feed · /speak flow · /c/[slug] pattern · /wire · /brief/[slug]
 src/lib/asr/          ASR provider adapters behind one interface
 src/lib/seal/         hashing, timestamping, integrity verification
 src/lib/structure/    transcript -> IncidentRecord (schema-constrained)
@@ -63,8 +63,28 @@ src/lib/voiceprint/   speaker distinctness (NULL today — read the header first
 src/lib/cluster/      pattern matching + merge + ranking
 src/lib/route/        IncidentRecord -> filing drafts (the later service)
 src/lib/law/          curated statute table (the ONLY source of citations)
+src/components/       ui.tsx flow primitives · VoiceNote · Avatar · SpeakFlow
 src/db/               drizzle schema + migrations
 ```
+
+## Design
+
+Minimal, iOS-native. Cool grey ground (`--color-bg`), pure white cards floating on it
+with large radii and deep soft shadows, near-monochrome with a single amber accent.
+Manrope for UI, Mukta for Devanagari.
+
+Two rules that were learned the hard way, after two rejected directions:
+
+- **The content is a human voice, so a voice must be visible on every screen that
+  has one.** Statistics *about* audio, with no way to hear anyone, is the failure
+  mode this product fell into twice. `VoiceNote` is the primary object.
+- **One decision per screen.** Guided flows (`/speak`) render with no app chrome and
+  advance through `ui.tsx`'s `PrimaryCircle`, whose ring tracks progress across the
+  whole flow. If a screen needs two decisions, it is two screens.
+
+Never put internal machinery in front of a user: no hashes, cluster keys, provider
+ids, or file paths on a consumer screen. Sealing reads as reassurance in the
+speaker's language, with the proof behind a disclosure.
 
 ## Conventions
 

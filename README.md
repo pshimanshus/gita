@@ -27,9 +27,9 @@ Real ASR is deliberately *not* the prototype path: it needs mic permission and r
 
 **The five-minute walkthrough:**
 
-1. **`/`** — hold the button (or play *Wage delay — Latehar*). You get the sealed SHA-256, the structured record, the open questions it wants to ask back *in Hinglish*, and three pre-filled filings.
-2. **`/feed`** — patterns, not posts. Note the manufactured 44-voice cluster sitting below a real 9-voice one.
-3. **Open the Latehar cluster** → the evidence line, and the standing.
+1. **`/`** — the feed. Every card leads with a person you can play. Note the manufactured 44-voice cluster sitting *below* a real 9-voice one.
+2. **`/speak`** — a guided flow, one decision per screen: record → what we heard → each open question alone → sealed. The ring on the black circle tracks progress across the whole flow.
+3. **Open the Latehar pattern** → the count as people, then every voice in the cluster, playable.
 4. **Corroborate it** with each scenario in turn — this is the core mechanic, and each one lands differently:
 
    | Scenario | Outcome |
@@ -40,7 +40,7 @@ Real ASR is deliberately *not* the prototype path: it needs mic permission and r
    | An opinion | `not_testimony` — postable, never corroborating |
    | Reported for a neighbour | `not_testimony` — publishable, never an *independent* voice |
 
-5. **`/brief/[key]`** — the payoff. What a newsroom picks up.
+5. **`/wire`**, then a brief — the payoff. What a newsroom picks up, with what it does *not* establish given equal weight.
 
 For the real pipeline, copy `.env.example` to `.env.local` and add `SARVAM_API_KEY` (₹1,000 free credits) and `ANTHROPIC_API_KEY`. The scenario picker is ignored once a real ASR key is set.
 

@@ -32,10 +32,13 @@ export default async function BriefPage({ params }: PageProps<"/brief/[key]">) {
         </p>
       )}
 
-      <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-amber">
+      {/* The brief is the one document in the app, so it sits on paper while
+          everything else sits on the ground. */}
+      <div className="card mt-5 px-5 pb-7 pt-6">
+      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber">
         Sunwai · Fact brief
       </p>
-      <h1 className="mt-2 text-[29px] font-extrabold leading-[1.14] tracking-[-0.03em]">
+      <h1 className="mt-2 text-[27px] font-extrabold leading-[1.14] tracking-[-0.03em]">
         {brief.headline}
       </h1>
       <p className="mt-2.5 text-[13px] text-muted">{brief.dateline}</p>
@@ -85,8 +88,9 @@ export default async function BriefPage({ params }: PageProps<"/brief/[key]">) {
           for these counts being accurate — not for the conclusion drawn from them.
         </p>
       </Section>
+      </div>
 
-      <p className="mt-8 pb-4 text-center text-[12.5px] text-muted">
+      <p className="mt-6 pb-4 text-center text-[12.5px] text-muted">
         Free to read. Free to run. Take the story.
       </p>
     </article>
